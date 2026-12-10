@@ -85,9 +85,9 @@ export function filterDefs() {
     <!-- Typed letters: uneven ink from a worn ribbon -->
     <filter id="f-typed" x="-5%" y="-20%" width="110%" height="140%">
       <feTurbulence type="fractalNoise" baseFrequency="1.1" numOctaves="2" seed="8" result="n"/>
-      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1.4 0 0 0 1.25" result="holes"/>
+      <feColorMatrix in="n" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -1 0 0 0 1.55" result="holes"/>
       <feComposite in="SourceGraphic" in2="holes" operator="in" result="worn"/>
-      <feGaussianBlur in="worn" stdDeviation="0.25"/>
+      <feGaussianBlur in="worn" stdDeviation="0.15"/>
     </filter>
   </defs>`;
 }
@@ -302,7 +302,7 @@ function rand(seed) {
 }
 
 /** Text whose characters each strike with slightly different pressure. */
-export function typedText(str, { x, y, size, anchor = 'middle', seed = 1, cls = '', spacing = 0, ink = 0.68 }) {
+export function typedText(str, { x, y, size, anchor = 'middle', seed = 1, cls = '', spacing = 0, ink = 0.85 }) {
   const r = rand(seed * 7919 + 11);
   const chars = [...str].map((ch) => {
     if (ch === ' ') return ' ';
@@ -310,7 +310,7 @@ export function typedText(str, { x, y, size, anchor = 'middle', seed = 1, cls = 
     const dy = ((r() - 0.5) * 1.1).toFixed(2);
     return `<tspan fill-opacity="${op}" dy="${dy}">${ch.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</tspan><tspan dy="${-dy}"></tspan>`;
   }).join('');
-  return `<text class="tw-typed ${cls}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" letter-spacing="${spacing}" fill="${C.inkSoft}" xml:space="preserve">${chars}</text>`;
+  return `<text class="tw-typed ${cls}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" letter-spacing="${spacing}" fill="${C.ink}" xml:space="preserve">${chars}</text>`;
 }
 
 /** The maker's name on the front plate, in the page's language. */
@@ -324,11 +324,11 @@ export function renderPaper(svg, paperStrings) {
   const p = paperStrings;
   g.innerHTML = [
     // Laid out to sit in the middle of the visible sheet (y ≈ 74–430).
-    typedText(p.number, { x: 500, y: 140, size: 15, seed: 1, spacing: 1.6, cls: 'tw-paper-meta', ink: 0.8 }),
-    typedText(p.title, { x: 500, y: 202, size: 36, seed: 2, spacing: 0.2, cls: 'tw-paper-title', ink: 0.86 }),
+    typedText(p.number, { x: 500, y: 140, size: 15, seed: 1, spacing: 1.6, cls: 'tw-paper-meta', ink: 0.9 }),
+    typedText(p.title, { x: 500, y: 202, size: 36, seed: 2, spacing: 0.2, cls: 'tw-paper-title', ink: 0.92 }),
     typedText(p.subtitle, { x: 500, y: 236, size: 19, seed: 3, cls: 'tw-paper-sub', ink: 0.8 }),
     `<path d="M478 266 H522" stroke="${C.inkSoft}" stroke-width="1" opacity="0.45"/>`,
-    ...p.poem.lines.map((l, i) => typedText(l, { x: 500, y: 308 + i * 27, size: 18, seed: 4 + i, cls: 'tw-paper-poem', ink: 0.8 })),
-    typedText(`— ${p.poem.by}`, { x: 500, y: 308 + p.poem.lines.length * 27 + 16, size: 14, seed: 9, spacing: 0.4, cls: 'tw-paper-meta', ink: 0.8 }),
+    ...p.poem.lines.map((l, i) => typedText(l, { x: 500, y: 308 + i * 27, size: 18, seed: 4 + i, cls: 'tw-paper-poem', ink: 0.9 })),
+    typedText(`— ${p.poem.by}`, { x: 500, y: 308 + p.poem.lines.length * 27 + 16, size: 14, seed: 9, spacing: 0.4, cls: 'tw-paper-meta', ink: 0.9 }),
   ].join('');
 }

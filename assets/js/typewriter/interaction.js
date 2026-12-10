@@ -77,8 +77,8 @@ export function setupInteraction(svg, keyEls, { input, onOpen, onLocked }) {
       const y = LINE.y + i * LINE.height;
       for (const ch of lines[i]) {
         if (ch !== ' ') {
-          out += `<text x="${x.toFixed(1)}" y="${y}" font-size="17" fill="${C.inkSoft}"
-            fill-opacity="${(0.72 + Math.random() * 0.28).toFixed(2)}" class="tw-typed">${esc(ch)}</text>`;
+          out += `<text x="${x.toFixed(1)}" y="${y}" font-size="17" fill="${C.ink}"
+            fill-opacity="${(0.88 + Math.random() * 0.12).toFixed(2)}" class="tw-typed">${esc(ch)}</text>`;
         }
         x += advance(ch);
       }
