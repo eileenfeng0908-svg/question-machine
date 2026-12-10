@@ -136,6 +136,12 @@ body.is-leaving { opacity: 0; }
 .tw-paper-title { font-family: 'IM Fell English', Georgia, serif; }
 .tw-paper-sub,
 .tw-paper-poem { font-family: 'IM Fell English', 'Noto Serif SC', Georgia, serif; font-style: italic; }
+
+/* Chinese sheet: a literary Song-style face for title and verse */
+[data-lang='zh'] .tw-typed { font-family: 'Noto Serif SC', var(--serif-zh); }
+[data-lang='zh'] .tw-paper-title,
+[data-lang='zh'] .tw-paper-sub,
+[data-lang='zh'] .tw-paper-poem { font-family: 'ZCOOL XiaoWei', 'Noto Serif SC', var(--serif-zh); font-style: normal; }
 .tw-plate { font-family: 'IM Fell English SC', var(--serif); font-size: 9.5px; letter-spacing: 1.6px; }
 .tw-key-legend { font-family: 'IM Fell English', Georgia, serif; }
 .tw-key-small { font-family: var(--sans); font-weight: 500; letter-spacing: 0.5px; }

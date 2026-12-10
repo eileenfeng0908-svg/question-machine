@@ -6,7 +6,6 @@ export const STRINGS = {
     htmlLang: 'en',
     docTitle: 'Human, Perhaps — a digital Chinese Room',
     docTitleQuestion: 'A question — Human, Perhaps',
-    // The sheet in the typewriter is always typed in English (see main.js, PAPER_LANG).
     paper: {
       number: 'No. 01',
       title: 'Human, Perhaps',
@@ -65,7 +64,7 @@ export function getLang() {
     const saved = localStorage.getItem(STORAGE_KEY);
     if (saved && STRINGS[saved]) return saved;
   } catch { /* storage unavailable */ }
-  return navigator.language?.toLowerCase().startsWith('zh') ? 'zh' : 'en';
+  return 'en'; // English is the default; 中文 is one click away
 }
 
 export function saveLang(lang) {
