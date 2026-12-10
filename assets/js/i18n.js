@@ -120,7 +120,7 @@ export const STRINGS = {
     },
     plate: '自 动 语 法 机',
     langLabel: '语言',
-    agePrompt: '开始之前，你几岁了？',
+    agePrompt: '请选择你的年龄',
     ageLabel: '年龄',
     instruction: '轻触带有白色描边的按键，开启一个问题。',
     typeEnter: '或者，打出你自己的问题',
