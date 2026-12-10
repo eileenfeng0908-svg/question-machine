@@ -14,6 +14,9 @@ const svg = document.getElementById('typewriter');
 const questionOrder = Object.keys(QUESTIONS);
 let lang = getLang();
 
+/** Language of the text typed on the sheet, whatever the interface language. */
+const PAPER_LANG = 'en';
+
 svg.setAttribute('viewBox', `${VIEWBOX.x} ${VIEWBOX.y} ${VIEWBOX.w} ${VIEWBOX.h}`);
 svg.innerHTML = typewriterMarkup({ plateText: STRINGS[lang].plate });
 
@@ -40,7 +43,7 @@ setupLangSwitch(document.querySelector('.lang-switch'), lang, (next) => {
   const s = STRINGS[lang];
   document.title = s.docTitle;
   svg.setAttribute('aria-label', s.typewriterLabel);
-  renderPaper(svg, s.paper);
+  renderPaper(svg, STRINGS[PAPER_LANG].paper);
   relabelKeys(keyEls, keyOptions());
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = s[el.dataset.i18n]; });
 });

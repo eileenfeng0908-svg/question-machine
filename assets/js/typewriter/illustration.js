@@ -317,11 +317,11 @@ export function renderPaper(svg, paperStrings) {
   const g = svg.querySelector('#tw-paper-text');
   const p = paperStrings;
   g.innerHTML = [
-    typedText(p.number, { x: 500, y: 122, size: 15, seed: 1, spacing: 1.5 }),
-    typedText(p.title, { x: 500, y: 174, size: 25, seed: 2, spacing: 1.2, cls: 'tw-typed-title' }),
-    typedText(p.subtitle, { x: 500, y: 208, size: 15, seed: 3 }),
+    typedText(p.number, { x: 500, y: 124, size: 14, seed: 1, spacing: 2.5 }),
+    typedText(p.title, { x: 500, y: 182, size: 35, seed: 2, spacing: 0.2, cls: 'tw-paper-title' }),
+    typedText(p.subtitle, { x: 500, y: 215, size: 19, seed: 3, cls: 'tw-paper-sub' }),
     `<path d="M470 248 H530" stroke="${C.inkSoft}" stroke-width="1" opacity="0.5"/>`,
-    typedText(p.after[0], { x: 500, y: 290, size: 13.5, seed: 4 }),
-    typedText(p.after[1], { x: 500, y: 314, size: 13.5, seed: 5 }),
+    typedText(p.after[0], { x: 500, y: 292, size: 13, seed: 4, spacing: 0.3 }),
+    typedText(p.after[1], { x: 500, y: 314, size: 13, seed: 5, spacing: 0.3 }),
   ].join('');
 }

@@ -6,10 +6,11 @@ export const STRINGS = {
     htmlLang: 'en',
     docTitle: 'The Question Machine — an interactive typewriter',
     docTitleQuestion: 'A question — The Question Machine',
+    // The sheet in the typewriter is always typed in English (see main.js, PAPER_LANG).
     paper: {
       number: 'No. 01',
-      title: 'THE QUESTION MACHINE',
-      subtitle: '— an interactive typewriter —',
+      title: 'The Question Machine',
+      subtitle: 'an interactive typewriter',
       after: ['after Roald Dahl’s Grammatizator', '& John Searle’s Chinese Room'],
     },
     plate: 'GRAMMATIZATOR',
