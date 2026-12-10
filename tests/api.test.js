@@ -423,3 +423,17 @@ test('with TRANSCRIPTION_BASE_URL set but no key yet, recordings are not sent an
     delete process.env.TRANSCRIPTION_BASE_URL;
   }
 });
+
+test('TRANSCRIPTION_BASE_URL on QuickRouter uses the QuickRouter key', async () => {
+  const { service } = await import('../api/_lib/transcribe.js');
+  process.env.TRANSCRIPTION_BASE_URL = 'https://api.quickrouter.ai';
+  process.env.TRANSCRIPTION_API_KEY = 'sk-other';
+  try {
+    const svc = service();
+    assert.equal(svc.name, 'quickrouter');
+    assert.equal(svc.key, process.env.QUICKROUTER_API_KEY);
+    assert.equal(svc.root, 'https://api.quickrouter.ai/v1');
+  } finally {
+    delete process.env.TRANSCRIPTION_BASE_URL; delete process.env.TRANSCRIPTION_API_KEY;
+  }
+});

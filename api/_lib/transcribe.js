@@ -29,12 +29,15 @@ export function apiRoot(base) {
 export function service() {
   // Once TRANSCRIPTION_* is chosen, recordings go to that service only (the
   // one named in the consent text) — never to an older fallback.
-  if (env('TRANSCRIPTION_BASE_URL') && !env('TRANSCRIPTION_API_KEY')) return null;
-  if (env('TRANSCRIPTION_API_KEY')) {
+  // Pointing TRANSCRIPTION_BASE_URL at QuickRouter uses the QuickRouter key.
+  const quick = /quickrouter/i.test(env('TRANSCRIPTION_BASE_URL'));
+  const key = quick ? env('QUICKROUTER_API_KEY') : env('TRANSCRIPTION_API_KEY');
+  if (env('TRANSCRIPTION_BASE_URL') && !key) return null;
+  if (key) {
     const root = apiRoot(env('TRANSCRIPTION_BASE_URL') || 'https://api.siliconflow.cn/v1');
     return {
-      name: /siliconflow/i.test(root) ? 'siliconflow' : new URL(root).hostname,
-      key: env('TRANSCRIPTION_API_KEY'),
+      name: quick ? 'quickrouter' : /siliconflow/i.test(root) ? 'siliconflow' : new URL(root).hostname,
+      key,
       root,
       model: env('TRANSCRIPTION_MODEL') || 'FunAudioLLM/SenseVoiceSmall',
     };
