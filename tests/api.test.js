@@ -104,12 +104,12 @@ test('English voice answer: upload, transcription, correction, submit', async ()
   assert.equal(transcribe.body.text, knobs.transcriptText);
 
   const corrected = 'I think a person is behind these words.';
-  const s = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q17', question_lang: 'en', method: 'voice', audio_path: path, transcript_corrected: corrected } });
+  const s = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q14', question_lang: 'en', method: 'voice', audio_path: path, transcript_corrected: corrected } });
   assert.equal(s.status, 200, JSON.stringify(s.body));
   const row = db.responses.find((x) => x.id === rid);
   assert.equal(row.transcript_original, knobs.transcriptText, 'machine original kept');
   assert.equal(row.transcript_corrected, corrected, 'correction kept separately');
-  assert.equal(row.question_text, 'How would you describe your own voice when you write?');
+  assert.equal(row.question_text, 'How do your own experiences shape the way you understand someone else’s story?');
   assert.equal(row.response_lang, 'en');
   assert.equal(row.audio_mime_type, 'audio/webm');
   assert.equal(row.consent_version, CONSENT_VERSION);
@@ -177,7 +177,7 @@ test('failed transcription: retry works, and audio can be submitted while it is 
   const rid2 = randomUUID();
   const second = await record(pid, 'response', rid2);
   assert.equal(second.transcribe.body.status, 'failed');
-  const s = await call(routes.submit, { body: { kind: 'response', id: rid2, participant_id: pid, participant_group: '14+', question_id: 'q05', question_lang: 'en', method: 'voice', audio_path: second.path, transcript_corrected: null } });
+  const s = await call(routes.submit, { body: { kind: 'response', id: rid2, participant_id: pid, participant_group: '14+', question_id: 'q04', question_lang: 'en', method: 'voice', audio_path: second.path, transcript_corrected: null } });
   assert.equal(s.status, 200);
   assert.equal(db.responses.find((x) => x.id === rid2).transcription_status, 'failed');
   // the researcher retries later; the stored answer gets the original transcript
@@ -199,7 +199,7 @@ test('failed upload is caught and can be retried', async () => {
   const t = await call(routes.recording, { body: { action: 'transcribe', participant_id: pid, path: u.body.path } });
   assert.equal(t.status, 409);
   assert.equal(t.body.error, 'upload_missing');
-  const s = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q05', question_lang: 'en', method: 'voice', audio_path: u.body.path } });
+  const s = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q04', question_lang: 'en', method: 'voice', audio_path: u.body.path } });
   assert.equal(s.status, 409, 'no answer is stored without its audio');
   // retry: new signed URL, upload succeeds
   const again = await record(pid, 'response', rid);
@@ -368,7 +368,7 @@ test('QuickRouter errors are stored in plain words: authentication and model ava
 
   // the answer can still be sent, and the archive shows the researcher why
   const rid = missing.path.split('/')[1].split('.')[0];
-  const sent = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q05', question_lang: 'en', method: 'voice', audio_path: missing.path } });
+  const sent = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q04', question_lang: 'en', method: 'voice', audio_path: missing.path } });
   assert.equal(sent.status, 200);
   const cookie = (await call(routes.admin, { url: '/api/admin?action=login', body: { password: process.env.ADMIN_PASSWORD } })).headers['set-cookie'].split(';')[0];
   const data = await call(routes.admin, { method: 'GET', url: `/api/admin?action=data&table=responses&participant_id=${pid}`, headers: { cookie } });
