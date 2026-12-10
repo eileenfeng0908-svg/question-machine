@@ -4,13 +4,13 @@
 export const STRINGS = {
   en: {
     htmlLang: 'en',
-    docTitle: 'The Question Machine — an interactive typewriter',
-    docTitleQuestion: 'A question — The Question Machine',
+    docTitle: 'Human, Perhaps — a digital Chinese Room',
+    docTitleQuestion: 'A question — Human, Perhaps',
     // The sheet in the typewriter is always typed in English (see main.js, PAPER_LANG).
     paper: {
       number: 'No. 01',
-      title: 'The Question Machine',
-      subtitle: 'an interactive typewriter',
+      title: 'Human, Perhaps',
+      subtitle: 'a digital Chinese Room',
       after: ['after Roald Dahl’s Grammatizator', '& John Searle’s Chinese Room'],
     },
     plate: 'GRAMMATIZATOR',
@@ -27,12 +27,12 @@ export const STRINGS = {
   },
   zh: {
     htmlLang: 'zh-Hans',
-    docTitle: '提问机器 —— 一台互动打字机',
-    docTitleQuestion: '一个问题 —— 提问机器',
+    docTitle: '或许是人 —— 一间数字中文屋',
+    docTitleQuestion: '一个问题 —— 或许是人',
     paper: {
       number: '第 01 号',
-      title: '提 问 机 器',
-      subtitle: '—— 一台互动打字机 ——',
+      title: '或 许 是 人',
+      subtitle: '—— 一间数字中文屋 ——',
       after: ['致 罗尔德·达尔《伟大的自动语法机》', '与 约翰·塞尔「中文屋」'],
     },
     plate: 'GRAMMATIZATOR',
