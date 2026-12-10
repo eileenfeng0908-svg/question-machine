@@ -1,0 +1,331 @@
+/* ==========================================================================
+   The Question Machine — styles
+   Visual language follows Eileen’s Cabinet of Curiosities: warm paper ground,
+   IM Fell English for literary type, small letter-spaced Inter for labels.
+   ========================================================================== */
+
+:root {
+  --paper: #F1E5CB;
+  --paper-deep: #E6D6B4;
+  --pine: #534B31;          /* River Pine — primary */
+  --pine-ink: #2F2D1E;
+  --coffee: #371E13;
+  --maroon: #5E2A25;
+  --leather: #734F31;
+  --clay: #C0AA8A;
+  --text: #3A3423;
+  --text-soft: rgba(58, 52, 35, 0.62);
+
+  --serif: 'IM Fell English', 'Noto Serif SC', Georgia, serif;
+  --serif-zh: 'Noto Serif SC', 'Songti SC', 'STSong', serif;
+  --sans: 'Inter', ui-sans-serif, system-ui, sans-serif;
+  --type: 'Special Elite', 'Courier Prime', 'Courier New', 'Noto Serif SC', monospace;
+
+  --header-h: 64px;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { background: var(--paper); }
+
+body {
+  margin: 0;
+  min-height: 100svh;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  font-family: var(--sans);
+  background-color: var(--paper);
+  /* slow mottling of old paper */
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='900' height='900'><filter id='m'><feTurbulence type='fractalNoise' baseFrequency='.0035' numOctaves='4' seed='4'/><feColorMatrix values='0 0 0 0 .55  0 0 0 0 .43  0 0 0 0 .25  0 0 0 .5 -.12'/></filter><rect width='100%' height='100%' filter='url(%23m)'/></svg>");
+  background-size: 900px 900px;
+  -webkit-font-smoothing: antialiased;
+  transition: opacity 480ms ease;
+}
+
+/* fibre grain laid over everything, the illustration included */
+body::after {
+  content: '';
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 10;
+  mix-blend-mode: multiply;
+  opacity: 0.5;
+  background-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='260' height='260'><filter id='n'><feTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/><feColorMatrix values='0 0 0 0 .45  0 0 0 0 .38  0 0 0 0 .26  0 0 0 .32 0'/></filter><rect width='100%' height='100%' filter='url(%23n)'/></svg>");
+}
+
+body.is-leaving { opacity: 0; }
+
+/* ---------- header ---------- */
+.site-header {
+  height: var(--header-h);
+  padding: 0 clamp(18px, 4vw, 40px);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  position: relative;
+  z-index: 2;
+}
+
+.monogram {
+  font-family: var(--serif);
+  font-size: 1.35rem;
+  letter-spacing: -0.02em;
+  color: var(--text);
+  text-decoration: none;
+}
+.monogram:hover { color: var(--maroon); }
+
+.lang-switch {
+  display: flex;
+  align-items: baseline;
+  gap: 0.45em;
+  font-size: 0.72rem;
+  letter-spacing: 0.12em;
+  color: var(--text-soft);
+}
+.lang-switch span { opacity: 0.45; }
+.lang-switch button {
+  font: inherit;
+  font-weight: 500;
+  letter-spacing: inherit;
+  color: inherit;
+  background: none;
+  border: 0;
+  padding: 4px 1px;
+  cursor: pointer;
+  border-bottom: 1px solid transparent;
+}
+.lang-switch button[lang] { letter-spacing: 0.06em; font-family: var(--serif-zh); font-weight: 400; }
+.lang-switch button[aria-pressed='true'] { color: var(--text); border-bottom-color: currentColor; }
+.lang-switch button:hover { color: var(--maroon); }
+.lang-switch button:focus-visible { outline: 1px dashed var(--maroon); outline-offset: 3px; }
+
+/* ---------- stage ---------- */
+.stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 0 3vw clamp(8px, 2vh, 24px);
+}
+
+.typewriter-frame {
+  margin: 0;
+  /* As large as the viewport allows while every key stays in view. */
+  --reserve: 150px; /* room for the instruction beneath */
+  width: min(96vw, 860px, max(220px, calc((100svh - var(--header-h) - var(--reserve)) * 0.842)));
+}
+
+#typewriter {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 880 / 1045;
+  overflow: visible;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: manipulation;
+}
+
+/* typed text on the sheet */
+.tw-typed { font-family: var(--type); }
+[data-lang='zh'] .tw-typed { font-family: var(--type); }
+.tw-plate { font-family: 'IM Fell English SC', var(--serif); font-size: 9.5px; letter-spacing: 1.6px; }
+.tw-key-legend { font-family: 'IM Fell English', Georgia, serif; }
+.tw-key-small { font-family: var(--sans); font-weight: 500; letter-spacing: 0.5px; }
+
+.tw-caret { animation: caret 1.1s steps(1) infinite; }
+@keyframes caret { 50% { opacity: 0; } }
+
+/* paper feeds up a line or two as a question is opened */
+.tw-feed { transition: transform 520ms cubic-bezier(.5, 0, .3, 1); }
+#typewriter.is-feeding .tw-feed { transform: translateY(-46px); }
+
+/* ---------- keys ---------- */
+.tw-key { pointer-events: none; outline: none; }
+.tw-key-motion { transition: transform 150ms cubic-bezier(.3, .7, .4, 1); }
+.tw-key-shadow { opacity: 0.38; transition: opacity 150ms ease, transform 150ms ease; transform-box: fill-box; transform-origin: center; }
+.tw-key-cap { transition: fill 180ms ease; }
+
+/* interactive keys: thin white outline */
+.tw-key-outline {
+  fill: none;
+  stroke: #FFFDF5;
+  stroke-width: 1.5;
+  opacity: 0.95;
+  transition: stroke-width 180ms ease, opacity 180ms ease;
+}
+.tw-key-halo {
+  fill: none;
+  stroke: #FFFDF5;
+  stroke-width: 1;
+  opacity: 0;
+  transition: opacity 220ms ease;
+}
+
+.tw-key-hit {
+  fill: transparent;
+  pointer-events: all;
+  cursor: pointer;
+}
+
+@media (hover: hover) {
+  .tw-key.is-active:hover .tw-key-motion { transform: translateY(-1.5px); }
+  .tw-key.is-active:hover .tw-key-cap { fill: #FBF4DF; }
+  .tw-key.is-active:hover .tw-key-outline { stroke-width: 2.1; opacity: 1; }
+  .tw-key.is-active:hover .tw-key-halo { opacity: 0.4; }
+}
+.tw-key.is-active:focus-visible .tw-key-cap { fill: #FBF4DF; }
+.tw-key.is-active:focus-visible .tw-key-outline { stroke-width: 2.1; opacity: 1; }
+.tw-key.is-active:focus-visible .tw-key-halo { opacity: 0.75; stroke-dasharray: 2 3; }
+
+/* pressed: the key travels down its stem */
+.tw-key.is-pressed .tw-key-motion,
+.tw-key.is-active.is-pressed:hover .tw-key-motion {
+  transform: translateY(4.5px);
+  transition-duration: 55ms;
+}
+.tw-key.is-pressed .tw-key-shadow { opacity: 0.15; transform: scale(0.8); transition-duration: 55ms; }
+.tw-space.is-pressed .tw-key-motion { transform: translateY(4px); }
+
+/* ?debug — reveal interaction regions to check alignment */
+.debug-hits .tw-key-hit { fill: rgba(200, 40, 40, 0.22); stroke: #c22; stroke-width: 1; }
+
+/* ---------- instruction ---------- */
+.instruction {
+  margin-top: clamp(6px, 1.6vh, 18px);
+  text-align: center;
+  line-height: 1.45;
+}
+.instruction p { margin: 0; }
+.instruction-en {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.18rem);
+  color: var(--text);
+}
+.instruction-zh {
+  margin-top: 2px !important;
+  font-family: var(--serif-zh);
+  font-size: clamp(0.82rem, 0.8rem + 0.15vw, 0.92rem);
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+/* the visitor's chosen language reads first */
+[data-lang='zh'] .instruction { display: flex; flex-direction: column-reverse; }
+[data-lang='zh'] .instruction-zh { font-size: clamp(0.98rem, 0.94rem + 0.2vw, 1.08rem); color: var(--text); margin-top: 0 !important; }
+[data-lang='zh'] .instruction-en { font-size: clamp(0.88rem, 0.85rem + 0.15vw, 0.98rem); color: var(--text-soft); margin-top: 2px; }
+
+/* ---------- colophon ---------- */
+.colophon {
+  padding: 0 6vw 18px;
+  text-align: center;
+}
+.colophon p {
+  margin: 0 auto;
+  max-width: 120ch;
+  font-size: 0.64rem;
+  line-height: 1.6;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: var(--text-soft);
+}
+[data-lang='zh'] .colophon p { font-family: var(--serif-zh); letter-spacing: 0.08em; font-size: 0.72rem; }
+
+/* ---------- small screens ---------- */
+@media (max-width: 600px) {
+  :root { --header-h: 54px; }
+  .typewriter-frame { width: min(100vw, 560px); margin: 0 -3vw; }
+  .stage { padding-top: 1vh; padding-bottom: 4vh; }
+}
+
+/* short, wide screens (phones in landscape): the whole machine stays in view;
+   the instruction sits just below */
+@media (max-height: 560px) and (min-width: 601px) {
+  :root { --header-h: 44px; }
+  .typewriter-frame { --reserve: 12px; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { transition-duration: 1ms !important; animation: none !important; }
+}
+
+/* ==========================================================================
+   Question page (placeholder)
+   ========================================================================== */
+body.is-arriving { opacity: 0; }
+
+.question-stage {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: clamp(18px, 4vh, 36px);
+  padding: 2vh 5vw 8vh;
+}
+
+.sheet {
+  position: relative;
+  width: min(92vw, 620px);
+  min-height: min(70svh, 560px);
+  padding: clamp(36px, 7vw, 72px) clamp(26px, 6vw, 64px);
+  display: flex;
+  flex-direction: column;
+  isolation: isolate;
+}
+.sheet::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  z-index: -1;
+  background: #FBF6E9;
+  box-shadow: 2px 3px 0 rgba(55, 30, 19, 0.08), 0 18px 40px -24px rgba(55, 30, 19, 0.35);
+  filter: url(#sheet-edge);
+}
+
+.sheet-meta {
+  margin: 0 0 2.2em;
+  font-family: var(--type);
+  font-size: 0.85rem;
+  letter-spacing: 0.08em;
+  color: var(--text-soft);
+}
+
+.sheet-question {
+  margin: 0;
+  font-family: var(--type);
+  font-weight: 400;
+  font-size: clamp(1.35rem, 1.1rem + 1.2vw, 1.9rem);
+  line-height: 1.55;
+  color: var(--pine-ink);
+  min-height: 5em;
+}
+[data-lang='zh'] .sheet-question { font-family: var(--serif-zh); letter-spacing: 0.04em; line-height: 1.8; }
+
+.sheet-note {
+  margin: auto 0 0;
+  padding-top: 2.5em;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1rem;
+  color: var(--text-soft);
+}
+[data-lang='zh'] .sheet-note { font-family: var(--serif-zh); font-style: normal; font-size: 0.9rem; }
+
+.back-link {
+  font-size: 0.72rem;
+  font-weight: 500;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: var(--text);
+  text-decoration: none;
+  padding-bottom: 3px;
+  border-bottom: 1px solid rgba(58, 52, 35, 0.35);
+}
+[data-lang='zh'] .back-link { font-family: var(--serif-zh); font-weight: 400; }
+.back-link:hover { color: var(--maroon); border-bottom-color: currentColor; }

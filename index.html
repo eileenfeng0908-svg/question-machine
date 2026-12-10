@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>The Question Machine — an interactive typewriter</title>
+  <meta name="description" content="An interactive Q&amp;A installation after Roald Dahl’s The Great Automatic Grammatizator and John Searle’s Chinese Room.">
+  <meta name="theme-color" content="#F1E5CB">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;500&family=Special+Elite&family=Noto+Serif+SC:wght@400;500&display=swap">
+  <link rel="stylesheet" href="assets/css/main.css">
+</head>
+<body class="home">
+  <header class="site-header">
+    <a class="monogram" href="https://eileen-s-cabinet-of-curiosities.vercel.app/" title="Eileen’s Cabinet of Curiosities">EF.</a>
+    <div class="lang-switch" role="group" aria-label="Language / 语言">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <span aria-hidden="true">/</span>
+      <button type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
+    </div>
+  </header>
+
+  <main class="stage">
+    <figure class="typewriter-frame">
+      <svg id="typewriter" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="A vintage typewriter. Marked keys open questions."></svg>
+    </figure>
+
+    <div class="instruction">
+      <p class="instruction-en" lang="en">Press a marked key to uncover a question.</p>
+      <p class="instruction-zh" lang="zh-Hans">轻触带有白色描边的按键，开启一个问题。</p>
+    </div>
+  </main>
+
+  <footer class="colophon">
+    <p data-i18n="colophon">An installation &amp; research project · after Roald Dahl, “The Great Automatic Grammatizator” (1953) &amp; John Searle, the Chinese Room (1980)</p>
+  </footer>
+
+  <script type="module" src="assets/js/main.js"></script>
+</body>
+</html>
