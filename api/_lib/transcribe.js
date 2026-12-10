@@ -1,10 +1,12 @@
 /**
  * Speech-to-text for a stored recording (English and Mandarin Chinese).
  *
- * Provider: QuickRouter (an OpenAI-compatible router), using its audio
- * transcription endpoint POST {QUICKROUTER_BASE_URL}/v1/audio/transcriptions
- * with TRANSCRIPTION_MODEL (default gpt-4o-mini-transcribe). OpenAI directly
- * (OPENAI_API_KEY) still works as a fallback when no QuickRouter key is set.
+ * Provider: any OpenAI-compatible audio transcription endpoint,
+ * POST {base}/v1/audio/transcriptions. In use: SiliconFlow (硅基流动) with
+ * FunAudioLLM/SenseVoiceSmall —
+ *   TRANSCRIPTION_API_KEY, TRANSCRIPTION_BASE_URL, TRANSCRIPTION_MODEL.
+ * Older settings still work when TRANSCRIPTION_API_KEY is empty:
+ * QUICKROUTER_API_KEY / QUICKROUTER_BASE_URL, then OPENAI_API_KEY.
  *
  * The server reads the original recording from the private bucket and sends
  * it; the API key never reaches the browser. Nothing is translated: the text
@@ -25,6 +27,15 @@ export function apiRoot(base) {
 
 /** Which service to use, from the environment; null when none is set up. */
 export function service() {
+  if (env('TRANSCRIPTION_API_KEY')) {
+    const root = apiRoot(env('TRANSCRIPTION_BASE_URL') || 'https://api.siliconflow.cn/v1');
+    return {
+      name: /siliconflow/i.test(root) ? 'siliconflow' : new URL(root).hostname,
+      key: env('TRANSCRIPTION_API_KEY'),
+      root,
+      model: env('TRANSCRIPTION_MODEL') || 'FunAudioLLM/SenseVoiceSmall',
+    };
+  }
   if (env('QUICKROUTER_API_KEY')) {
     return {
       name: 'quickrouter',
@@ -61,10 +72,16 @@ function explain(status, body, raw) {
   return `${status} ${kind}: ${msg}`.trim().slice(0, 300);
 }
 
+/**
+ * SenseVoice can mark its output with tags such as <|zh|><|NEUTRAL|><|Speech|>.
+ * Those are labels, not words, so they are removed; the words are untouched.
+ */
+export const cleanTags = (text) => text.replace(/<\|[^|<>]{1,24}\|>/g, '').replace(/[ \t]{2,}/g, ' ').trim();
+
 export async function transcribe({ path, mimeType, interfaceLang }) {
   const svc = service();
   if (!svc) {
-    return { status: 'not_configured', text: null, language: null, error: 'QUICKROUTER_API_KEY is not set' };
+    return { status: 'not_configured', text: null, language: null, error: 'TRANSCRIPTION_API_KEY is not set' };
   }
   try {
     const bytes = await download(path);
@@ -92,7 +109,7 @@ export async function transcribe({ path, mimeType, interfaceLang }) {
     if (typeof body?.text !== 'string') {
       return { status: 'failed', text: null, language: null, error: `${res.status} unexpected response: ${raw.slice(0, 120)}` };
     }
-    const out = body.text.trim();
+    const out = cleanTags(body.text);
     return { status: 'completed', text: out, language: body.language ?? detectLang(out), error: null };
   } catch (err) {
     const timeout = err?.name === 'TimeoutError';

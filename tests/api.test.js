@@ -383,3 +383,28 @@ test('QuickRouter base URL is accepted with or without /v1', () => {
   assert.equal(apiRoot('https://api.quickrouter.ai/v1/'), 'https://api.quickrouter.ai/v1');
   assert.equal(apiRoot('https://api.quickrouter.ai/v1/audio/transcriptions'), 'https://api.quickrouter.ai/v1');
 });
+
+test('SiliconFlow (TRANSCRIPTION_API_KEY) is used first, with SenseVoice, and its tags are removed', async () => {
+  const saved = { model: process.env.TRANSCRIPTION_MODEL };
+  delete process.env.TRANSCRIPTION_MODEL;
+  process.env.TRANSCRIPTION_API_KEY = 'qr-test';
+  process.env.TRANSCRIPTION_BASE_URL = base; // the mock stands in; no /v1 given
+  process.env.QUICKROUTER_API_KEY = 'qr-wrong'; // must not be used
+  knobs.transcriptText = '<|zh|><|NEUTRAL|><|Speech|><|withitn|>我觉得机器也会害羞。';
+  try {
+    const pid = await consent('14+', 'zh');
+    const { path, transcribe } = await record(pid, 'response', randomUUID(), { type: 'audio/mp4', lang: 'zh' });
+    assert.equal(transcribe.body.status, 'completed');
+    assert.equal(transcribe.body.text, '我觉得机器也会害羞。');
+    assert.equal(knobs.lastTranscription.model, 'FunAudioLLM/SenseVoiceSmall');
+    assert.equal(knobs.lastTranscription.auth, 'Bearer qr-test');
+    const row = db.audio_files.find((a) => a.path === path);
+    assert.equal(row.transcription_model, 'FunAudioLLM/SenseVoiceSmall');
+    assert.equal(row.transcript_language, 'zh');
+  } finally {
+    delete process.env.TRANSCRIPTION_API_KEY; delete process.env.TRANSCRIPTION_BASE_URL;
+    process.env.QUICKROUTER_API_KEY = 'qr-test';
+    process.env.TRANSCRIPTION_MODEL = saved.model;
+    knobs.transcriptText = 'I think a person is behind the words.';
+  }
+});
