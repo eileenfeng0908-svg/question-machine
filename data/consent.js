@@ -9,7 +9,7 @@
  * `contact` is shown at the end when filled in (e.g. a project email or
  * "ask the installation staff"). Leave it '' to hide the line.
  */
-export const CONSENT_VERSION = '2026-12-v3'; // v3: transcription by SiliconFlow (硅基流动), a service based in China
+export const CONSENT_VERSION = '2026-12-v4'; // v4: transcription through QuickRouter by ElevenLabs (scribe_v3)
 
 export const CONSENT = {
   en: {
@@ -23,7 +23,7 @@ export const CONSENT = {
       ['Who can see it',
         'Only the research team.'],
       ['Speech to text',
-        'To turn speech into text, recordings are sent to an external speech-recognition service, SiliconFlow (硅基流动), which is based in China. It processes the recording only to produce a transcript and is not given your name or anything else about you.'],
+        'To turn speech into text, recordings are sent through an external routing service (QuickRouter) to a speech-recognition model (ElevenLabs). They process the recording only to produce a transcript and are not given your name or anything else about you.'],
       ['Taking part is voluntary',
         'You can skip any question, stop at any time, or not take part at all and still enjoy the installation. If you would like your answers removed later, give the research team the visit code you will see after agreeing.'],
       ['Under 18?',
@@ -48,7 +48,7 @@ export const CONSENT = {
       ['谁能看到',
         '只有研究团队。'],
       ['语音转文字',
-        '为了把语音转成文字，录音会发送给一个外部语音识别服务——位于中国的硅基流动（SiliconFlow），仅用于生成文字稿；它不会得到你的姓名或其他关于你的信息。'],
+        '为了把语音转成文字，录音会经由一个外部转发服务（QuickRouter）发送给语音识别模型（ElevenLabs），仅用于生成文字稿；它们不会得到你的姓名或其他关于你的信息。'],
       ['自愿参与',
         '你可以跳过任何问题，随时停止，也可以不参与，照样欣赏这件装置。如果之后想删除你的回答，请把同意后显示的参与编号告诉研究团队。'],
       ['未满 18 岁？',
