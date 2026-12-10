@@ -25,6 +25,7 @@
 }
 
 *, *::before, *::after { box-sizing: border-box; }
+[hidden] { display: none !important; }
 
 html { background: var(--paper); }
 
@@ -116,7 +117,7 @@ body.is-leaving { opacity: 0; }
 .typewriter-frame {
   margin: 0;
   /* As large as the viewport allows while every key stays in view. */
-  --reserve: clamp(176px, 19.5vh, 236px); /* room for the prompt, colophon and breathing space */
+  --reserve: clamp(208px, 23.4vh, 270px); /* room for the prompt, colophon and breathing space */
   width: min(96vw, 900px, max(220px, calc((100svh - var(--header-h) - var(--reserve)) * 0.875)));
 }
 
@@ -153,6 +154,12 @@ body.is-leaving { opacity: 0; }
 .tw-caret { animation: caret 1.1s steps(1) infinite; }
 @keyframes caret { 50% { opacity: 0; } }
 
+/* typing mode: the title and verse give way to the visitor's own lines */
+#tw-paper-text { transition: opacity 400ms ease; }
+#typewriter.is-typing #tw-paper-text { opacity: 0; }
+#typewriter.is-typing .tw-feed { cursor: text; }
+.tw-typed-lines { transition: transform 240ms cubic-bezier(.4, 0, .3, 1); }
+
 /* paper feeds up a line or two as a question is opened */
 .tw-feed { transition: transform 520ms cubic-bezier(.5, 0, .3, 1); }
 #typewriter.is-feeding .tw-feed { transform: translateY(-46px); }
@@ -181,14 +188,16 @@ body.is-leaving { opacity: 0; }
 
 .tw-key-hit {
   fill: transparent;
-  pointer-events: all;
+  pointer-events: none;
   cursor: pointer;
 }
+/* marked keys respond once an age is chosen; in typing mode every key does */
+#typewriter.is-ready .tw-key.is-active .tw-key-hit,
+#typewriter.is-typing .tw-key-hit { pointer-events: all; }
 
-/* Until an age group is chosen the marked keys look like any other key. */
+/* Until an age group is chosen (and while typing) the marked keys look like any other key. */
 #typewriter:not(.is-ready) .tw-key-outline,
 #typewriter:not(.is-ready) .tw-key-halo { opacity: 0 !important; }
-#typewriter:not(.is-ready) .tw-key-hit { pointer-events: none; }
 #typewriter.is-ready .tw-key-outline { transition: opacity 700ms ease 120ms, stroke-width 180ms ease; }
 
 @media (hover: hover) {
@@ -196,6 +205,8 @@ body.is-leaving { opacity: 0; }
   .tw-key.is-active:hover .tw-key-cap { fill: #FBF4DF; }
   .tw-key.is-active:hover .tw-key-outline { stroke-width: 2.1; opacity: 1; }
   .tw-key.is-active:hover .tw-key-halo { opacity: 0.4; }
+  #typewriter.is-typing .tw-key:hover .tw-key-motion { transform: translateY(-1.5px); }
+  #typewriter.is-typing .tw-key:hover .tw-key-cap { fill: #FBF4DF; }
 }
 .tw-key.is-active:focus-visible .tw-key-cap { fill: #FBF4DF; }
 .tw-key.is-active:focus-visible .tw-key-outline { stroke-width: 2.1; opacity: 1; }
@@ -220,72 +231,74 @@ body.is-leaving { opacity: 0; }
   line-height: 1.45;
 }
 .instruction p { margin: 0; }
-.instruction-en {
+.instruction-text {
   font-family: var(--serif);
   font-style: italic;
-  font-size: clamp(1rem, 0.94rem + 0.3vw, 1.18rem);
+  font-size: clamp(1.05rem, 0.96rem + 0.4vw, 1.3rem);
   color: var(--text);
 }
-.instruction-zh {
-  margin-top: 2px !important;
-  font-family: var(--serif-zh);
-  font-size: clamp(0.82rem, 0.8rem + 0.15vw, 0.92rem);
-  letter-spacing: 0.08em;
-  color: var(--text-soft);
-}
-/* the visitor's chosen language reads first */
-[data-lang='zh'] .instruction { display: flex; flex-direction: column; }
-[data-lang='zh'] .instruction-zh { order: -1; }
-[data-lang='zh'] .age-row .instruction-en { order: 0; }
-.instruction[hidden] { display: none !important; }
-[data-lang='zh'] .instruction-zh { font-size: clamp(0.98rem, 0.94rem + 0.2vw, 1.08rem); color: var(--text); margin-top: 0 !important; }
-[data-lang='zh'] .instruction-en { font-size: clamp(0.88rem, 0.85rem + 0.15vw, 0.98rem); color: var(--text-soft); margin-top: 2px; }
+[data-lang='zh'] .instruction-text { font-family: var(--serif-zh); font-style: normal; letter-spacing: 0.06em; font-size: clamp(1rem, 0.94rem + 0.3vw, 1.18rem); }
 
-/* ---------- age step ---------- */
+/* ---------- age step: three round keys, like the machine's own ---------- */
 .age-row {
   display: flex;
   flex-wrap: wrap;
   justify-content: center;
-  align-items: baseline;
-  column-gap: 1.1em;
-  row-gap: 2px;
+  align-items: center;
+  column-gap: clamp(16px, 2vw, 28px);
+  row-gap: 10px;
 }
+.age-prompt { font-size: clamp(1.2rem, 1.02rem + 0.75vw, 1.6rem) !important; }
+[data-lang='zh'] .age-prompt { font-size: clamp(1.1rem, 0.98rem + 0.55vw, 1.4rem) !important; }
 .age-options {
   display: flex;
   justify-content: center;
-  align-items: baseline;
-  gap: 0.9em;
-  color: var(--text-soft);
+  align-items: center;
+  gap: clamp(12px, 1.6vw, 20px);
 }
 .age-options button {
+  --size: clamp(52px, 4.4rem, 66px);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
   font-family: var(--serif);
-  font-size: clamp(1.15rem, 1.05rem + 0.4vw, 1.4rem);
-  font-variant-numeric: oldstyle-nums;
-  color: var(--text);
-  background: none;
-  border: 0;
-  padding: 2px 4px 3px;
+  font-size: clamp(1.25rem, 1.15rem + 0.35vw, 1.45rem);
+  line-height: 1;
+  color: var(--pine-ink);
   cursor: pointer;
-  border-bottom: 1px solid rgba(58, 52, 35, 0.25);
-  transition: color 160ms ease, border-color 160ms ease;
+  /* cream cap in an ink ring, with a little shadow underneath */
+  background: #F4EBD4;
+  border: 3px solid #2A2619;
+  box-shadow: 0 0 0 1.5px #8C866A inset, 0 -5px 0 -1px #E4D6B4 inset, 0 4px 0 rgba(42, 38, 25, 0.28), 0 7px 10px -6px rgba(42, 38, 25, 0.45);
+  transition: transform 140ms cubic-bezier(.3, .7, .4, 1), box-shadow 140ms ease, color 160ms ease;
 }
 .age-options button:hover,
-.age-options button:focus-visible { color: var(--maroon); border-bottom-color: currentColor; outline: none; }
+.age-options button:focus-visible {
+  transform: translateY(-2px);
+  color: var(--maroon);
+  outline: none;
+  box-shadow: 0 0 0 1.5px #8C866A inset, 0 0 0 3px var(--paper), 0 0 0 4.5px #FFFDF5, 0 6px 0 rgba(42, 38, 25, 0.22), 0 9px 12px -6px rgba(42, 38, 25, 0.45);
+}
+.age-options button:active { transform: translateY(3px); box-shadow: 0 0 0 1.5px #8C866A inset, 0 1px 0 rgba(42, 38, 25, 0.3); transition-duration: 50ms; }
 .age-step.is-nudged { animation: nudge 520ms ease; }
 @keyframes nudge {
   20% { transform: translateX(-5px); } 40% { transform: translateX(4px); }
   60% { transform: translateX(-3px); } 80% { transform: translateX(2px); }
 }
 
-.age-current {
-  margin-top: 3px !important;
+.age-current,
+.step-actions {
+  margin-top: 4px !important;
   line-height: 1.3;
-  font-size: 0.64rem;
+  font-size: 0.74rem;
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--text-soft);
 }
-.age-current button {
+.age-current button,
+.step-actions button {
   font: inherit;
   letter-spacing: inherit;
   text-transform: inherit;
@@ -296,9 +309,44 @@ body.is-leaving { opacity: 0; }
   cursor: pointer;
   border-bottom: 1px solid currentColor;
 }
-.age-current button:hover { color: var(--maroon); }
-[data-lang='zh'] .age-current { font-family: var(--serif-zh); letter-spacing: 0.06em; font-size: 0.74rem; }
-[data-lang='zh'] .age-current { order: 1; }
+.step-actions { display: flex; justify-content: center; gap: 0.6em; }
+.age-current button:hover,
+.step-actions button:hover { color: var(--maroon); }
+[data-lang='zh'] .age-current,
+[data-lang='zh'] .step-actions { font-family: var(--serif-zh); letter-spacing: 0.06em; font-size: 0.84rem; }
+
+/* ---------- "or type your own question" ---------- */
+.type-enter { margin: clamp(4px, 1vh, 10px) 0 0; text-align: center; }
+.type-enter button {
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: clamp(0.92rem, 0.88rem + 0.2vw, 1.04rem);
+  color: var(--text-soft);
+  background: none;
+  border: 0;
+  padding: 2px 1px;
+  cursor: pointer;
+  border-bottom: 1px dotted rgba(58, 52, 35, 0.45);
+}
+.type-enter button::after { content: ' →'; font-style: normal; }
+.type-enter button:hover,
+.type-enter button:focus-visible { color: var(--maroon); border-bottom-color: currentColor; outline: none; }
+[data-lang='zh'] .type-enter button { font-family: var(--serif-zh); font-style: normal; letter-spacing: 0.06em; font-size: 0.92rem; }
+
+/* the off-screen sheet the visitor's keyboard actually types into */
+.type-input {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  border: 0;
+  padding: 0;
+  font-size: 16px; /* keeps phones from zooming in */
+  resize: none;
+  pointer-events: none;
+}
 
 /* ---------- colophon ---------- */
 .colophon {

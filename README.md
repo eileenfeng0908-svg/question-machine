@@ -28,6 +28,15 @@ Deploys as-is to any static host (Vercel, GitHub Pages, Netlify).
 3. Each press deals the next question from a shuffled deck for that age group:
    no key is tied to a question, and nothing repeats until the deck is used up.
    The age and deck last for the visit (sessionStorage); "change" picks a new age.
+4. The question opens on the same page (`?q=q04&key=H&age=14%2B`) and types
+   itself out letter by letter, with a clack for each letter and a bell at the end.
+   The browser's back button returns to the typewriter.
+5. Or the visitor chooses **type your own question**: every key then works, from
+   their own keyboard (Chinese input methods and phone keyboards included) or by
+   tapping the drawn keys, and the paper feeds up line by line.
+
+The page is in one language at a time (English by default, or Chinese):
+every text, question and the name on the typewriter's plate follow the switch.
 
 | Age group | Question levels |
 |---|---|
@@ -39,7 +48,7 @@ Deploys as-is to any static host (Vercel, GitHub Pages, Netlify).
 
 ```
 index.html                     homepage
-question.html                  question page (placeholder for this stage)
+question.html                  redirects old question links to the homepage
 data/
   questions.js                 question bank — level + text per question ID
   ages.js                      age groups and which levels each one draws from
@@ -49,21 +58,20 @@ assets/
   js/
     main.js                    homepage bootstrap: age step, keys, language
     deck.js                    chosen age + shuffled question deck
-    question.js                question page
+    question-view.js           the question, typed out on a sheet (placeholder for this stage)
     i18n.js                    English / 中文 strings and language switch
-    sound.js                   synthesised mechanical key sound (Web Audio)
+    sound.js                   synthesised key clack and bell (Web Audio)
     typewriter/
       layout.js                keyboard geometry: rows, key sizes, spacing
       illustration.js          the painted body, paper, carriage + watercolour filters
       keyboard.js              round keys, stems, interaction regions
-      interaction.js           press / release, typing on the sheet, opening a question
+      interaction.js           the three modes: marked keys, typing your own question, still
 ```
 
 ## Common edits
 
 **Edit or add questions** — `data/questions.js`. Each entry has a `level` and
-`en` text; add `zh` for its Chinese wording (until then Chinese mode shows the
-English). The ID is what appears in the URL (`question.html?q=q04`).
+`en` and `zh` text. The ID is what appears in the URL (`?q=q04`).
 
 **Change the age groups or what they see** — `data/ages.js`:
 
@@ -93,7 +101,10 @@ coordinate system, so they stay aligned at every screen size.
 
 - Marked keys respond to hover, sink when pressed with a short mechanical clack,
   type their letter onto the sheet, feed the paper up and open a question.
-- Typing on a physical keyboard presses the matching keys and types onto the sheet.
+- On the homepage nothing else makes a sound: only choosing a question clacks.
+- In "type your own question", every key types; the bell rings near the right
+  margin, M·R (or Return) starts a new line, Shift and Lock work on the drawn keys,
+  and Esc goes back.
 - Tab moves between marked keys; Enter or Space opens the focused one.
 - Respects `prefers-reduced-motion`.
 

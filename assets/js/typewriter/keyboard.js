@@ -1,6 +1,7 @@
 /**
  * Draws the round vintage keys, their stems and the space bar, and places
- * an invisible interaction region on each active key. All positions come
+ * an invisible interaction region on every key: the marked keys' regions
+ * open questions, the others only wake up in "type your own question". All positions come
  * from layout.js, all key → question assignments from data/keymap.js.
  */
 import { computeKeys, SPACE_BAR, STEM_BOTTOM } from './layout.js';
@@ -38,11 +39,11 @@ function legend(key) {
 function keyMarkup(key, active, label) {
   const { r } = key;
   const cap = r * 0.8;
-  const hit = active ? {
-    r: active.hit?.r ?? Math.min(key.pitch / 2, 30),
-    dx: active.hit?.dx ?? 0,
-    dy: active.hit?.dy ?? 0,
-  } : null;
+  const hit = {
+    r: active?.hit?.r ?? Math.min(key.pitch / 2, 30),
+    dx: active?.hit?.dx ?? 0,
+    dy: active?.hit?.dy ?? 0,
+  };
 
   const attrs = active
     ? `class="tw-key is-active" tabindex="-1" role="link" aria-label="${esc(label)}"`
@@ -61,7 +62,7 @@ function keyMarkup(key, active, label) {
       </g>
       ${active ? `<circle class="tw-key-halo" r="${r + 5.5}"/><circle class="tw-key-outline" r="${r + 2.2}" filter="url(#f-ink)"/>` : ''}
     </g>
-    ${hit ? `<circle class="tw-key-hit" cx="${hit.dx}" cy="${hit.dy}" r="${hit.r}"/>` : ''}
+    <circle class="tw-key-hit" cx="${hit.dx}" cy="${hit.dy}" r="${hit.r}"/>
   </g>`;
 }
 
@@ -83,6 +84,7 @@ function spaceBarMarkup() {
         <rect x="${x + 4}" y="${y + 3}" width="${w - 8}" height="${h - 7}" rx="${(h - 7) / 2}" fill="${C.cream}"/>
       </g>
     </g>
+    <rect class="tw-key-hit" x="${x - 4}" y="${y - 6}" width="${w + 8}" height="${h + 12}" rx="${(h + 12) / 2}"/>
   </g>`;
 }
 

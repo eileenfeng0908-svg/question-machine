@@ -313,6 +313,12 @@ export function typedText(str, { x, y, size, anchor = 'middle', seed = 1, cls = 
   return `<text class="tw-typed ${cls}" x="${x}" y="${y}" text-anchor="${anchor}" font-size="${size}" letter-spacing="${spacing}" fill="${C.inkSoft}" xml:space="preserve">${chars}</text>`;
 }
 
+/** The maker's name on the front plate, in the page's language. */
+export function renderPlate(svg, text) {
+  const el = svg.querySelector('.tw-plate');
+  if (el) el.textContent = text;
+}
+
 export function renderPaper(svg, paperStrings) {
   const g = svg.querySelector('#tw-paper-text');
   const p = paperStrings;

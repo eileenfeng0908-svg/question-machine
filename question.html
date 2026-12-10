@@ -2,41 +2,10 @@
 <html lang="en">
 <head>
   <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>A question — Human, Perhaps</title>
-  <meta name="theme-color" content="#F1E5CB">
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=IM+Fell+English+SC&family=Inter:wght@400;500&family=Cutive+Mono&family=ZCOOL+XiaoWei&family=Noto+Serif+SC:wght@400;500&display=swap">
-  <link rel="stylesheet" href="assets/css/main.css">
+  <title>Human, Perhaps</title>
+  <!-- Questions now open on the homepage itself; old links land there. -->
+  <script>location.replace('./' + location.search);</script>
+  <meta http-equiv="refresh" content="0; url=./">
 </head>
-<body class="question-page is-arriving">
-  <!-- Paper-edge filter for the sheet -->
-  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
-    <filter id="sheet-edge" x="-3%" y="-3%" width="106%" height="106%">
-      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="13" result="w"/>
-      <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/>
-    </filter>
-  </svg>
-
-  <header class="site-header">
-    <a class="monogram" href="./" data-home>EF.</a>
-    <div class="lang-switch" role="group" aria-label="Language / 语言">
-      <button type="button" data-lang="en" aria-pressed="true">EN</button>
-      <span aria-hidden="true">/</span>
-      <button type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
-    </div>
-  </header>
-
-  <main class="question-stage">
-    <article class="sheet">
-      <p class="sheet-meta" id="q-meta"></p>
-      <h1 class="sheet-question" id="q-text" aria-live="polite"></h1>
-      <p class="sheet-note" id="q-note"></p>
-    </article>
-    <a class="back-link" href="./" data-home><span aria-hidden="true">←</span> <span id="q-back"></span></a>
-  </main>
-
-  <script type="module" src="assets/js/question.js"></script>
-</body>
+<body></body>
 </html>

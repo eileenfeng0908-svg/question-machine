@@ -12,16 +12,25 @@
   <link rel="stylesheet" href="assets/css/main.css">
 </head>
 <body class="home">
+  <!-- Paper-edge filter for the question sheet -->
+  <svg width="0" height="0" style="position:absolute" aria-hidden="true">
+    <filter id="sheet-edge" x="-3%" y="-3%" width="106%" height="106%">
+      <feTurbulence type="fractalNoise" baseFrequency="0.03" numOctaves="3" seed="13" result="w"/>
+      <feDisplacementMap in="SourceGraphic" in2="w" scale="5" xChannelSelector="R" yChannelSelector="G"/>
+    </filter>
+  </svg>
+
   <header class="site-header">
     <a class="monogram" href="https://eileen-s-cabinet-of-curiosities.vercel.app/" title="Eileen’s Cabinet of Curiosities">EF.</a>
-    <div class="lang-switch" role="group" aria-label="Language / 语言">
+    <div class="lang-switch" role="group" aria-label="Language" data-i18n-aria="langLabel">
       <button type="button" data-lang="en" aria-pressed="true">EN</button>
       <span aria-hidden="true">/</span>
       <button type="button" data-lang="zh" aria-pressed="false" lang="zh-Hans">中文</button>
     </div>
   </header>
 
-  <main class="stage">
+  <!-- The typewriter -->
+  <main class="stage" id="home-view">
     <figure class="typewriter-frame">
       <svg id="typewriter" xmlns="http://www.w3.org/2000/svg" role="group" aria-label="A vintage typewriter. Marked keys open questions."></svg>
     </figure>
@@ -29,24 +38,42 @@
     <!-- Step 1: choose an age group -->
     <div class="instruction age-step" id="age-step">
       <div class="age-row">
-        <p class="instruction-en" lang="en">Before we begin, how old are you?</p>
-        <div class="age-options" role="group" aria-label="Age / 年龄">
+        <p class="instruction-text age-prompt" data-i18n="agePrompt">Before we begin, how old are you?</p>
+        <div class="age-options" role="group" aria-label="Age" data-i18n-aria="ageLabel">
           <button type="button" data-age="3-7" aria-pressed="false">3–7</button>
-          <span aria-hidden="true">·</span>
           <button type="button" data-age="8-13" aria-pressed="false">8–13</button>
-          <span aria-hidden="true">·</span>
           <button type="button" data-age="14+" aria-pressed="false">14+</button>
         </div>
       </div>
-      <p class="instruction-zh" lang="zh-Hans">开始之前，请选择你的年龄。</p>
     </div>
 
     <!-- Step 2: press a marked key -->
     <div class="instruction key-step" id="key-step" hidden>
-      <p class="instruction-en" lang="en">Press a marked key to uncover a question.</p>
-      <p class="instruction-zh" lang="zh-Hans">轻触带有白色描边的按键，开启一个问题。</p>
+      <p class="instruction-text" data-i18n="instruction">Press a marked key to uncover a question.</p>
       <p class="age-current"><span id="age-current"></span> · <button type="button" id="age-change" data-i18n="ageChange">change</button></p>
     </div>
+
+    <!-- Or: type your own question -->
+    <div class="instruction type-step" id="type-step" hidden>
+      <p class="instruction-text" data-i18n="typeInstruction">Type your question on your keyboard, or tap the keys.</p>
+      <p class="step-actions">
+        <button type="button" id="type-clear" data-i18n="typeClear">fresh sheet</button>
+        <span aria-hidden="true">·</span>
+        <button type="button" id="type-exit" data-i18n="typeExit">back</button>
+      </p>
+    </div>
+    <p class="type-enter" id="type-enter-row"><button type="button" id="type-enter" data-i18n="typeEnter">Or type your own question</button></p>
+    <textarea id="type-input" class="type-input" maxlength="600" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Your question" data-i18n-aria="typeInputLabel"></textarea>
+  </main>
+
+  <!-- A question, typed out on its own sheet -->
+  <main class="question-stage" id="question-view" hidden>
+    <article class="sheet">
+      <p class="sheet-meta" id="q-meta"></p>
+      <h1 class="sheet-question" id="q-text" aria-live="polite"></h1>
+      <p class="sheet-note" id="q-note"></p>
+    </article>
+    <a class="back-link" href="./" id="q-back-link"><span aria-hidden="true">←</span> <span id="q-back"></span></a>
   </main>
 
   <footer class="colophon">
