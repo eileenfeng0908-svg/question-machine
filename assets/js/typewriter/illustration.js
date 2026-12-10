@@ -302,11 +302,11 @@ function rand(seed) {
 }
 
 /** Text whose characters each strike with slightly different pressure. */
-export function typedText(str, { x, y, size, anchor = 'middle', seed = 1, cls = '', spacing = 0 }) {
+export function typedText(str, { x, y, size, anchor = 'middle', seed = 1, cls = '', spacing = 0, ink = 0.68 }) {
   const r = rand(seed * 7919 + 11);
   const chars = [...str].map((ch) => {
     if (ch === ' ') return ' ';
-    const op = (0.68 + r() * 0.32).toFixed(2);
+    const op = (ink + r() * (1 - ink)).toFixed(2);
     const dy = ((r() - 0.5) * 1.1).toFixed(2);
     return `<tspan fill-opacity="${op}" dy="${dy}">${ch.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</tspan><tspan dy="${-dy}"></tspan>`;
   }).join('');
@@ -317,11 +317,12 @@ export function renderPaper(svg, paperStrings) {
   const g = svg.querySelector('#tw-paper-text');
   const p = paperStrings;
   g.innerHTML = [
-    typedText(p.number, { x: 500, y: 124, size: 14, seed: 1, spacing: 2.5 }),
-    typedText(p.title, { x: 500, y: 182, size: 35, seed: 2, spacing: 0.2, cls: 'tw-paper-title' }),
-    typedText(p.subtitle, { x: 500, y: 215, size: 19, seed: 3, cls: 'tw-paper-sub' }),
-    `<path d="M470 248 H530" stroke="${C.inkSoft}" stroke-width="1" opacity="0.5"/>`,
-    ...p.poem.lines.map((l, i) => typedText(l, { x: 500, y: 296 + i * 27, size: 17.5, seed: 4 + i, cls: 'tw-paper-poem' })),
-    typedText(`— ${p.poem.by}`, { x: 500, y: 296 + p.poem.lines.length * 27 + 14, size: 12.5, seed: 9, spacing: 0.6 }),
+    // Laid out to sit in the middle of the visible sheet (y ≈ 74–430).
+    typedText(p.number, { x: 500, y: 140, size: 15, seed: 1, spacing: 1.6, cls: 'tw-paper-meta', ink: 0.8 }),
+    typedText(p.title, { x: 500, y: 202, size: 36, seed: 2, spacing: 0.2, cls: 'tw-paper-title', ink: 0.86 }),
+    typedText(p.subtitle, { x: 500, y: 236, size: 19, seed: 3, cls: 'tw-paper-sub', ink: 0.8 }),
+    `<path d="M478 266 H522" stroke="${C.inkSoft}" stroke-width="1" opacity="0.45"/>`,
+    ...p.poem.lines.map((l, i) => typedText(l, { x: 500, y: 308 + i * 27, size: 18, seed: 4 + i, cls: 'tw-paper-poem', ink: 0.8 })),
+    typedText(`— ${p.poem.by}`, { x: 500, y: 308 + p.poem.lines.length * 27 + 16, size: 14, seed: 9, spacing: 0.4, cls: 'tw-paper-meta', ink: 0.8 }),
   ].join('');
 }

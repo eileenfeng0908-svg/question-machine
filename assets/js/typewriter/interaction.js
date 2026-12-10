@@ -31,7 +31,7 @@ export function setupInteraction(svg, keyEls, { onOpen }) {
         fill-opacity="${(0.7 + Math.random() * 0.3).toFixed(2)}" class="tw-typed">${ch.replace(/&/g, '&amp;').replace(/</g, '&lt;')}</text>`).join('');
     const cx = LINE.x + chars.length * LINE.advance - 1;
     lineEl.innerHTML = `<g filter="url(#f-typed)">${glyphs}</g>
-      <path class="tw-caret" d="M${cx} ${LINE.y + 4} h${LINE.advance - 1.5}" stroke="${C.maroon}" stroke-width="1.6"/>`;
+      ${chars.length ? `<path class="tw-caret" d="M${cx} ${LINE.y + 4} h${LINE.advance - 1.5}" stroke="${C.maroon}" stroke-width="1.6"/>` : ''}`;
   }
 
   function strike(ch) {

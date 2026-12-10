@@ -134,6 +134,9 @@ body.is-leaving { opacity: 0; }
 /* typed text on the sheet */
 .tw-typed { font-family: var(--type); }
 .tw-paper-title { font-family: 'IM Fell English', Georgia, serif; }
+/* thin typewriter lines get a hair of extra ink so they stay legible */
+.tw-paper-meta { stroke: #2C291D; stroke-width: 0.35px; paint-order: stroke; }
+
 .tw-paper-sub,
 .tw-paper-poem { font-family: 'IM Fell English', 'Noto Serif SC', Georgia, serif; font-style: italic; }
 
@@ -236,6 +239,7 @@ body.is-leaving { opacity: 0; }
 .colophon p {
   margin: 0 auto;
   max-width: 120ch;
+  text-wrap: balance;
   font-size: 0.64rem;
   line-height: 1.6;
   letter-spacing: 0.1em;
