@@ -14,8 +14,8 @@ const root = fileURLToPath(new URL('..', import.meta.url));
 await new Promise((r) => mock.listen(0, r));
 const mockUrl = `http://127.0.0.1:${mock.address().port}`;
 Object.assign(process.env, {
-  SUPABASE_URL: mockUrl, SUPABASE_SECRET_KEY: 'sb_secret_test', OPENAI_API_KEY: 'sk-test',
-  OPENAI_BASE_URL: `${mockUrl}/v1`, ADMIN_PASSWORD: 'dev', ADMIN_SESSION_SECRET: 'd'.repeat(32), CRON_SECRET: 'dev',
+  SUPABASE_URL: mockUrl, SUPABASE_SECRET_KEY: 'sb_secret_test', QUICKROUTER_API_KEY: 'qr-test',
+  QUICKROUTER_BASE_URL: mockUrl, ADMIN_PASSWORD: 'dev', ADMIN_SESSION_SECRET: 'd'.repeat(32), CRON_SECRET: 'dev',
 });
 const routes = {};
 for (const name of ['participant', 'recording', 'submit', 'admin', 'cron', 'health']) {

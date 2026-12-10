@@ -27,7 +27,7 @@ node tests/dev-server.js
 ```
 
 Open <http://localhost:5179>. It runs the real `/api` handlers against an
-in-memory stand-in for Supabase and OpenAI. <http://localhost:5179/mock> shows
+in-memory stand-in for Supabase and QuickRouter. <http://localhost:5179/mock> shows
 what was stored; `/mock?mode=fail-transcribe`, `/mock?mode=refuse` and
 `/mock?mode=ok` change how the stand-in behaves. The archive is at `/admin/`
 with the password `dev`.
@@ -164,7 +164,8 @@ their data to be deleted. If you change the consent text, change
 | `typed_questions` | legacy table from before; no longer written to |
 
 Audio goes straight from the browser to storage through a one-time signed
-upload URL. Transcription runs on the server (OpenAI `gpt-4o-transcribe`,
+upload URL. Transcription runs on the server, through QuickRouter’s audio transcription
+endpoint (`/v1/audio/transcriptions`, model `gpt-4o-mini-transcribe`,
 told to write exactly what was said and never translate). The machine
 transcript is kept unchanged next to the participant’s correction. If
 transcription fails, the participant can retry or send the recording anyway;
@@ -191,7 +192,8 @@ that many days; leave it unset to keep data until you delete it.
    bucket and a column; it changes no existing rows. Safe to run twice.
 2. **Supabase → Project Settings → API Keys:** copy a *secret* key
    (`sb_secret_…`). Never put it in the website’s code or in git.
-3. **OpenAI:** create an API key at platform.openai.com (for transcription).
+3. **QuickRouter:** create an API token whose group can use
+   `gpt-4o-mini-transcribe` (speech-to-text).
 4. **Vercel → question-machine → Settings → Environment Variables**
    (Production), add — see `.env.example`:
 
@@ -199,11 +201,12 @@ that many days; leave it unset to keep data until you delete it.
    |---|---|
    | `SUPABASE_URL` | `https://nduktxlgufjrexsdntgj.supabase.co` |
    | `SUPABASE_SECRET_KEY` | the secret key from step 2 |
-   | `OPENAI_API_KEY` | the key from step 3 |
+   | `QUICKROUTER_API_KEY` | the token from step 3 |
+   | `QUICKROUTER_BASE_URL` | `https://api.quickrouter.ai` (with or without `/v1`) |
    | `ADMIN_PASSWORD` | a long password for the archive |
    | `ADMIN_SESSION_SECRET` | any random text, 32+ characters |
    | `CRON_SECRET` | any random text, 16+ characters |
-   | `TRANSCRIPTION_MODEL` | optional, default `gpt-4o-transcribe` |
+   | `TRANSCRIPTION_MODEL` | `gpt-4o-mini-transcribe` |
    | `RETENTION_DAYS` | optional, e.g. `365` |
 
 5. **Redeploy** (Deployments → ⋯ → Redeploy), then open

@@ -77,7 +77,8 @@ function audioControls(r) {
   if (!r.audio_path) return '';
   return `<button type="button" data-play="${esc(r.audio_path)}">Play recording</button>
           <button type="button" data-download="${esc(r.audio_path)}">Download</button>
-          ${incomplete(r) ? `<button type="button" data-retranscribe="${esc(r.audio_path)}">Retry transcription</button>` : ''}`;
+          ${incomplete(r) ? `<button type="button" data-retranscribe="${esc(r.audio_path)}">Retry transcription</button>` : ''}
+          ${r.transcription_detail?.transcription_error ? `<p class="why">Last attempt (${esc(r.transcription_detail.transcription_provider ?? '')} ${esc(r.transcription_detail.transcription_model ?? '')}, ${esc(r.transcription_detail.transcription_attempts)} tries): ${esc(r.transcription_detail.transcription_error)}</p>` : ''}`;
 }
 
 function card(r) {

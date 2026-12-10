@@ -33,3 +33,5 @@ main { padding: 18px 28px 60px; }
 .row-actions audio { height: 34px; }
 .status-failed, .status-not_configured, .status-pending, .status-processing { color: var(--maroon); }
 .danger { border-color: var(--maroon); color: var(--maroon); }
+
+.why { flex-basis: 100%; margin: .4rem 0 0; font-size: .8rem; color: #5E2A25; }

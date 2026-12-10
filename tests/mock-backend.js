@@ -8,7 +8,8 @@ import http from 'node:http';
 /* ---------------- mock Supabase + OpenAI ---------------- */
 export const db = { participants: [], audio_files: [], responses: [], participant_questions: [], dealt_questions: [], typed_questions: [] };
 export const objects = new Map();
-export const knobs = { rateLimited: false, transcribeFails: false, transcriptText: 'I think a person is behind the words.' };
+export const knobs = { rateLimited: false, transcribeFails: false, transcribeError: null, transcriptText: 'I think a person is behind the words.', lastTranscription: null };
+const ROUTER_KEY = 'qr-test';
 const PK = { participants: 'id', audio_files: 'path', responses: 'id', participant_questions: 'id' };
 
 function match(row, query) {
@@ -44,10 +45,17 @@ export const server = http.createServer(async (req, res) => {
   if (req.method === 'OPTIONS') { res.writeHead(204, cors); return res.end(); }
   const browserLog = p === '/rest/v1/dealt_questions' && req.method === 'POST'; // the site's own insert-only log
 
-  if (p === '/v1/audio/transcriptions') {
+  // QuickRouter's OpenAI-compatible transcription endpoint
+  if (p === '/v1/audio/transcriptions' && req.method === 'POST') {
+    const form = await new Request('http://x', { method: 'POST', headers: { 'content-type': req.headers['content-type'] }, body: raw }).formData();
+    const file = form.get('file');
+    knobs.lastTranscription = { auth: req.headers.authorization, model: form.get('model'), file: file?.name, type: file?.type, size: file?.size, prompt: form.get('prompt') };
+    if (req.headers.authorization !== `Bearer ${ROUTER_KEY}`) return json(401, { error: { message: 'Invalid token', type: 'new_api_error' } });
+    if (knobs.transcribeError === 'model') return json(404, { error: { message: 'This model is currently unavailable: none of the groups you can use has an available channel for it.' } });
     if (knobs.transcribeFails) return json(503, { error: { message: 'service unavailable' } });
     return json(200, { text: knobs.transcriptText });
   }
+  if (p === '/audio/transcriptions') return json(404, { message: 'mock: QuickRouter serves this under /v1' });
   if (req.headers.apikey !== 'sb_secret_test' && !browserLog && !p.startsWith('/storage/v1/object/upload/sign/')) return json(401, { message: 'bad key' });
 
   if (p === '/rest/v1/rpc/hit_rate_limit') return json(200, !knobs.rateLimited);

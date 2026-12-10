@@ -43,6 +43,13 @@ export default route(['GET', 'POST'], async (req, res, body) => {
     case 'data': {
       const table = params.get('table');
       const { rows, total } = await select(table, buildQuery(table, params), { count: true });
+      // for the researcher: why a transcription failed, and which service/model was used
+      const paths = rows.filter((r) => r.audio_path && !r.transcript_original).map((r) => r.audio_path);
+      if (paths.length) {
+        const info = await select('audio_files', `path=in.(${paths.map((p) => `"${p}"`).join(',')})&select=path,transcription_error,transcription_provider,transcription_model,transcription_attempts`);
+        const by = new Map(info.map((a) => [a.path, a]));
+        rows.forEach((r) => { const a = by.get(r.audio_path); if (a) r.transcription_detail = a; });
+      }
       return send(res, 200, { ok: true, table, total, rows });
     }
 

@@ -8,6 +8,7 @@ import assert from 'node:assert/strict';
 import { randomUUID } from 'node:crypto';
 
 import { db, objects, knobs, server } from './mock-backend.js';
+import { apiRoot } from '../api/_lib/transcribe.js';
 
 /* ---------------- calling the real handlers ---------------- */
 let base;
@@ -44,8 +45,9 @@ before(async () => {
   Object.assign(process.env, {
     SUPABASE_URL: base,
     SUPABASE_SECRET_KEY: 'sb_secret_test',
-    OPENAI_API_KEY: 'sk-test',
-    OPENAI_BASE_URL: `${base}/v1`,
+    QUICKROUTER_API_KEY: 'qr-test',
+    QUICKROUTER_BASE_URL: base, // as given, without /v1
+    TRANSCRIPTION_MODEL: 'gpt-4o-mini-transcribe',
     ADMIN_PASSWORD: 'correct horse battery staple',
     ADMIN_SESSION_SECRET: 'x'.repeat(32),
     CRON_SECRET: 'cron-test',
@@ -317,15 +319,67 @@ test('daily clean-up removes unsubmitted recordings and honours RETENTION_DAYS',
 test('also reads the Vercel names NEXT_PUBLIC_SUPABASE_URL and GPT4o', async () => {
   const { config } = await import('../api/_lib/supabase.js');
   const { provider } = await import('../api/_lib/transcribe.js');
-  const saved = { url: process.env.SUPABASE_URL, key: process.env.OPENAI_API_KEY };
-  delete process.env.SUPABASE_URL; delete process.env.OPENAI_API_KEY;
+  const saved = { url: process.env.SUPABASE_URL, qr: process.env.QUICKROUTER_API_KEY };
+  delete process.env.SUPABASE_URL; delete process.env.QUICKROUTER_API_KEY;
   process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co/rest/v1/';
   process.env.GPT4o = 'sk-alias';
   try {
     assert.equal(config().url, 'https://example.supabase.co');
     assert.equal(provider(), 'openai');
   } finally {
-    process.env.SUPABASE_URL = saved.url; process.env.OPENAI_API_KEY = saved.key;
+    process.env.SUPABASE_URL = saved.url; process.env.QUICKROUTER_API_KEY = saved.qr;
     delete process.env.NEXT_PUBLIC_SUPABASE_URL; delete process.env.GPT4o;
   }
+});
+
+test('QuickRouter: the server sends the original audio to /v1/audio/transcriptions with the key and model', async () => {
+  const pid = await consent('14+', 'zh');
+  knobs.transcriptText = '我觉得有一点小错误的文字，更像是真人写的。';
+  const { path, transcribe } = await record(pid, 'response', randomUUID(), { type: 'audio/mp4', lang: 'zh' });
+  assert.equal(transcribe.body.status, 'completed');
+  assert.equal(transcribe.body.text, knobs.transcriptText);
+  const sent = knobs.lastTranscription;
+  assert.equal(sent.auth, 'Bearer qr-test');
+  assert.equal(sent.model, 'gpt-4o-mini-transcribe');
+  assert.equal(sent.file, `recording.m4a`);
+  assert.equal(sent.type, 'audio/mp4');
+  assert.match(sent.prompt, /不要翻译/);
+  const row = db.audio_files.find((a) => a.path === path);
+  assert.deepEqual([row.transcription_provider, row.transcription_model, row.transcript_language], ['quickrouter', 'gpt-4o-mini-transcribe', 'zh']);
+  assert.ok(objects.has(path), 'original audio kept in storage');
+  assert.ok(!JSON.stringify(transcribe.body).includes('qr-test'), 'the key never reaches the browser');
+  knobs.transcriptText = 'I think a person is behind the words.';
+});
+
+test('QuickRouter errors are stored in plain words: authentication and model availability', async () => {
+  const pid = await consent();
+  process.env.QUICKROUTER_API_KEY = 'qr-wrong';
+  const bad = await record(pid, 'response', randomUUID());
+  process.env.QUICKROUTER_API_KEY = 'qr-test';
+  assert.equal(bad.transcribe.body.status, 'failed');
+  assert.match(db.audio_files.find((a) => a.path === bad.path).transcription_error, /^401 authentication: Invalid token/);
+  assert.ok(!('error' in bad.transcribe.body && /token/i.test(bad.transcribe.body.error)), 'details stay on the server');
+
+  knobs.transcribeError = 'model';
+  const missing = await record(pid, 'response', randomUUID());
+  knobs.transcribeError = null;
+  assert.match(db.audio_files.find((a) => a.path === missing.path).transcription_error, /^404 model unavailable: This model is currently unavailable/);
+
+  // the answer can still be sent, and the archive shows the researcher why
+  const rid = missing.path.split('/')[1].split('.')[0];
+  const sent = await call(routes.submit, { body: { kind: 'response', id: rid, participant_id: pid, participant_group: '14+', question_id: 'q05', question_lang: 'en', method: 'voice', audio_path: missing.path } });
+  assert.equal(sent.status, 200);
+  const cookie = (await call(routes.admin, { url: '/api/admin?action=login', body: { password: process.env.ADMIN_PASSWORD } })).headers['set-cookie'].split(';')[0];
+  const data = await call(routes.admin, { method: 'GET', url: `/api/admin?action=data&table=responses&participant_id=${pid}`, headers: { cookie } });
+  const row = data.body.rows.find((r) => r.id === rid);
+  assert.equal(row.transcription_status, 'failed');
+  assert.match(row.transcription_detail.transcription_error, /model unavailable/);
+  assert.equal(row.transcription_detail.transcription_provider, 'quickrouter');
+});
+
+test('QuickRouter base URL is accepted with or without /v1', () => {
+  assert.equal(apiRoot('https://api.quickrouter.ai'), 'https://api.quickrouter.ai/v1');
+  assert.equal(apiRoot('https://api.quickrouter.ai/'), 'https://api.quickrouter.ai/v1');
+  assert.equal(apiRoot('https://api.quickrouter.ai/v1/'), 'https://api.quickrouter.ai/v1');
+  assert.equal(apiRoot('https://api.quickrouter.ai/v1/audio/transcriptions'), 'https://api.quickrouter.ai/v1');
 });
