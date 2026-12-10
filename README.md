@@ -80,5 +80,5 @@ Audio recording, transcription, cloud storage and the research database.
 
 ## Palette
 
-River Pine `#534B31` (typewriter body), Coffee `#371E13`, Maroon `#5E2A25`,
+Forest green `#4A5D42` (typewriter body, with `#6B8262` / `#33432F` washes), Coffee `#371E13`, Maroon `#5E2A25`,
 Creme `#E1D3A9`, Clay Dust `#C0AA8A`, on a warm paper ground `#F1E5CB`.

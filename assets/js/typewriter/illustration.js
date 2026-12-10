@@ -8,10 +8,10 @@
 
 /** Palette — from the colour reference (River Pine, Coffee, Maroon, Creme, Clay Dust…). */
 export const C = {
-  body: '#534B31',      // River Pine
-  bodyLight: '#6A6E47',
-  bodyDark: '#363A27',
-  recess: '#30331F',
+  body: '#4A5D42',      // deep, muted forest green
+  bodyLight: '#6B8262',
+  bodyDark: '#33432F',
+  recess: '#28332A',
   ink: '#211D15',
   inkSoft: '#2C291D',
   metal: '#8C866A',
@@ -41,10 +41,10 @@ export function filterDefs() {
       <feTurbulence type="fractalNoise" baseFrequency="0.02" numOctaves="3" seed="2" result="warp"/>
       <feDisplacementMap in="SourceGraphic" in2="warp" scale="6" xChannelSelector="R" yChannelSelector="G" result="shape"/>
       <feTurbulence type="fractalNoise" baseFrequency="0.009 0.014" numOctaves="4" seed="9" result="bloomN"/>
-      <feColorMatrix in="bloomN" type="matrix" values="0 0 0 0 0.66  0 0 0 0 0.68  0 0 0 0 0.50  1.0 0 0 0 -0.5" result="bloom"/>
+      <feColorMatrix in="bloomN" type="matrix" values="0 0 0 0 0.68  0 0 0 0 0.74  0 0 0 0 0.56  1.0 0 0 0 -0.5" result="bloom"/>
       <feComposite in="bloom" in2="shape" operator="in" result="bloomIn"/>
       <feTurbulence type="fractalNoise" baseFrequency="0.028" numOctaves="3" seed="21" result="poolN"/>
-      <feColorMatrix in="poolN" type="matrix" values="0 0 0 0 0.13  0 0 0 0 0.15  0 0 0 0 0.08  0 1.1 0 0 -0.52" result="pool"/>
+      <feColorMatrix in="poolN" type="matrix" values="0 0 0 0 0.10  0 0 0 0 0.15  0 0 0 0 0.08  0 1.1 0 0 -0.52" result="pool"/>
       <feComposite in="pool" in2="shape" operator="in" result="poolIn"/>
       <feMorphology in="shape" operator="erode" radius="1.8" result="er"/>
       <feComposite in="shape" in2="er" operator="out" result="edge"/>
