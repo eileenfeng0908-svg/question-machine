@@ -321,7 +321,7 @@ export function renderPaper(svg, paperStrings) {
     typedText(p.title, { x: 500, y: 182, size: 35, seed: 2, spacing: 0.2, cls: 'tw-paper-title' }),
     typedText(p.subtitle, { x: 500, y: 215, size: 19, seed: 3, cls: 'tw-paper-sub' }),
     `<path d="M470 248 H530" stroke="${C.inkSoft}" stroke-width="1" opacity="0.5"/>`,
-    typedText(p.after[0], { x: 500, y: 292, size: 13, seed: 4, spacing: 0.3 }),
-    typedText(p.after[1], { x: 500, y: 314, size: 13, seed: 5, spacing: 0.3 }),
+    ...p.poem.lines.map((l, i) => typedText(l, { x: 500, y: 296 + i * 27, size: 17.5, seed: 4 + i, cls: 'tw-paper-poem' })),
+    typedText(`— ${p.poem.by}`, { x: 500, y: 296 + p.poem.lines.length * 27 + 14, size: 12.5, seed: 9, spacing: 0.6 }),
   ].join('');
 }

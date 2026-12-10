@@ -11,7 +11,11 @@ export const STRINGS = {
       number: 'No. 01',
       title: 'Human, Perhaps',
       subtitle: 'a digital Chinese Room',
-      after: ['after Roald Dahl’s Grammatizator', '& John Searle’s Chinese Room'],
+      // A few lines of verse beneath the title (public domain).
+      poem: {
+        lines: ['I’m Nobody! Who are you?', 'Are you – Nobody – too?'],
+        by: 'Emily Dickinson',
+      },
     },
     plate: 'GRAMMATIZATOR',
     instruction: 'Press a marked key to uncover a question.',
@@ -27,13 +31,16 @@ export const STRINGS = {
   },
   zh: {
     htmlLang: 'zh-Hans',
-    docTitle: '或许是人 —— 一间数字中文屋',
-    docTitleQuestion: '一个问题 —— 或许是人',
+    docTitle: '人乎？ —— 一间数字中文屋',
+    docTitleQuestion: '一个问题 —— 人乎？',
     paper: {
       number: '第 01 号',
-      title: '或 许 是 人',
+      title: '人 乎 ？',
       subtitle: '—— 一间数字中文屋 ——',
-      after: ['致 罗尔德·达尔《伟大的自动语法机》', '与 约翰·塞尔「中文屋」'],
+      poem: {
+        lines: ['不知周之梦为胡蝶与，', '胡蝶之梦为周与？'],
+        by: '庄子《齐物论》',
+      },
     },
     plate: 'GRAMMATIZATOR',
     instruction: '轻触带有白色描边的按键，开启一个问题。',

@@ -1,4 +1,4 @@
-# Human, Perhaps 或许是人 — a digital Chinese Room
+# Human, Perhaps · 人乎？ — a digital Chinese Room
 
 Homepage for an interactive Q&A art installation and research project, after
 Roald Dahl’s *The Great Automatic Grammatizator* and John Searle’s Chinese Room
