@@ -7,6 +7,7 @@
 import { questionText } from '../../data/questions.js';
 import { ageGroup } from '../../data/ages.js';
 import { STRINGS, getLang, setupLangSwitch } from './i18n.js';
+import { clack, ding, primeAudio, audible } from './sound.js';
 
 const params = new URLSearchParams(location.search);
 const id = params.get('q');
@@ -24,11 +25,21 @@ function typeOut(el, text) {
   const chars = [...text];
   let i = 0;
   const step = () => {
-    el.textContent = chars.slice(0, ++i).join('');
-    if (i < chars.length) typingTimer = setTimeout(step, 28 + Math.random() * 46);
+    const ch = chars[i++];
+    el.textContent = chars.slice(0, i).join('');
+    // every letter strikes the platen; spaces are the heavier space bar
+    if (audible()) ch === ' ' ? clack({ heavy: true }) : clack();
+    if (i < chars.length) {
+      const pause = ch === ' ' ? 70 : /[,.;:?!，。？！]/.test(ch) ? 160 : 0;
+      typingTimer = setTimeout(step, 48 + Math.random() * 52 + pause);
+    } else if (audible()) {
+      typingTimer = setTimeout(ding, 220);
+    }
   };
-  typingTimer = setTimeout(step, 350);
+  typingTimer = setTimeout(step, 450);
 }
+
+primeAudio();
 
 setupLangSwitch(document.querySelector('.lang-switch'), getLang(), (lang) => {
   const s = STRINGS[lang];

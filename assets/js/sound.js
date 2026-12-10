@@ -59,3 +59,40 @@ export function clack({ heavy = false } = {}) {
   burst(c, t + 0.022 + Math.random() * 0.01, { freq: 3400 * v, q: 2.2, gain: heavy ? 0.12 : 0.38, decay: 0.05 });
   thunk(c, t + 0.02, { from: heavy ? 150 : 210, to: 60, gain: heavy ? 0.4 : 0.26, decay: 0.08 });
 }
+
+/** The little bell a typewriter rings as the carriage nears the margin. */
+export function ding() {
+  const c = audio();
+  if (!c) return;
+  const t = c.currentTime + 0.01;
+  [[2093, 0.07], [4186, 0.02], [6279, 0.008]].forEach(([f, gain]) => {
+    const o = c.createOscillator();
+    o.type = 'sine';
+    o.frequency.value = f;
+    const g = c.createGain();
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(gain, t + 0.004);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + 1.1);
+    o.connect(g).connect(c.destination);
+    o.start(t);
+    o.stop(t + 1.15);
+  });
+}
+
+/**
+ * Browsers only allow sound after a gesture on the page. Try to start audio
+ * now (it often may, since the visitor came here by clicking a key); if the
+ * browser says no, start it on their first tap or key press instead.
+ */
+export function primeAudio() {
+  const c = audio();
+  if (!c || c.state === 'running') return;
+  const wake = () => {
+    ['pointerdown', 'keydown'].forEach((e) => removeEventListener(e, wake, true));
+    audio();
+  };
+  ['pointerdown', 'keydown'].forEach((e) => addEventListener(e, wake, true));
+}
+
+/** Whether sound can play right now. */
+export const audible = () => !!ctx && ctx.state === 'running';
