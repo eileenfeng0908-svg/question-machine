@@ -12,7 +12,7 @@ import { download, update } from './supabase.js';
 import { detectLang } from './http.js';
 
 /** The OpenAI key; GPT4o is the name used in this project's Vercel settings. */
-const openaiKey = () => process.env.OPENAI_API_KEY || process.env.GPT4o || '';
+const openaiKey = () => (process.env.OPENAI_API_KEY || process.env.GPT4o || '').trim();
 export const provider = () => (openaiKey() ? 'openai' : null);
 export const model = () => process.env.TRANSCRIPTION_MODEL || 'gpt-4o-transcribe';
 

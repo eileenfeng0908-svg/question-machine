@@ -8,7 +8,7 @@ export const BUCKET = 'recordings';
 export function config() {
   // NEXT_PUBLIC_SUPABASE_URL is the name Vercel's Supabase integration uses
   const url = (process.env.SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL || '').replace(/\/+$/, '').replace(/\/rest\/v1$/, '');
-  const key = process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '';
+  const key = (process.env.SUPABASE_SECRET_KEY || process.env.SUPABASE_SERVICE_ROLE_KEY || '').trim();
   return { url, key, ready: Boolean(url && key) };
 }
 
