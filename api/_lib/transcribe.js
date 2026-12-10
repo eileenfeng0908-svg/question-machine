@@ -127,7 +127,15 @@ const TABLE_FOR = { response: 'responses', participant_question: 'participant_qu
 
 /** Copy a finished transcription onto an answer that was submitted before it finished. */
 async function backfill(audio, result) {
-  await update(TABLE_FOR[audio.record_kind], `audio_path=eq.${encodeURIComponent(audio.path)}&transcript_original=is.null`, {
+  const table = TABLE_FOR[audio.record_kind];
+  const where = `audio_path=eq.${encodeURIComponent(audio.path)}&transcript_original=is.null`;
+  // No correction was sent, so the transcript is the only clue to the language spoken.
+  if (result.text) {
+    await update(table, `${where}&transcript_corrected=is.null`, {
+      [table === 'responses' ? 'response_lang' : 'question_lang']: detectLang(result.text),
+    });
+  }
+  await update(table, where, {
     transcript_original: result.text,
     transcription_status: result.status,
   });

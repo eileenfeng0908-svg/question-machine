@@ -188,6 +188,7 @@ test('failed transcription: retry works, and audio can be submitted while it is 
   const row = db.responses.find((x) => x.id === rid2);
   assert.equal(row.transcription_status, 'completed');
   assert.equal(row.transcript_original, knobs.transcriptText);
+  assert.equal(row.response_lang, 'en', 'language filled in from the late transcript');
 });
 
 test('failed upload is caught and can be retried', async () => {
