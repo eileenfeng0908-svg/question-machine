@@ -332,3 +332,83 @@ export function renderPaper(svg, paperStrings) {
     typedText(`— ${p.poem.by}`, { x: 500, y: 308 + p.poem.lines.length * 27 + 16, size: 14, seed: 9, spacing: 0.4, cls: 'tw-paper-meta', ink: 0.9 }),
   ].join('');
 }
+
+/* ---------- desk objects beside the machine (wide screens only) ---------- */
+
+/**
+ * Coordinates for the desk SVG: the typewriter's own space, widened by 340
+ * units on each side, so both drawings share one scale and one desk line.
+ */
+export const DESK_VIEWBOX = { x: -280, y: 56, w: 1560, h: 1006 };
+
+const at = (x, y, deg, body) => `<g transform="translate(${x} ${y}) rotate(${deg})">${body}</g>`;
+const softShadow = (cx, cy, rx, ry) =>
+  `<ellipse cx="${cx}" cy="${cy}" rx="${rx}" ry="${ry}" fill="${C.clay}" opacity="0.42" filter="url(#f-wash-soft)"/>`;
+
+/** An envelope seen from the back: flap closed with a wax seal. */
+function envelopeBack(w, h) {
+  const box = `M${-w / 2} ${-h / 2} H${w / 2} V${h / 2} H${-w / 2} Z`;
+  const flap = `M${-w / 2} ${-h / 2} L0 ${h * 0.14} L${w / 2} ${-h / 2}`;
+  const folds = `M${-w / 2} ${h / 2} L${-w * 0.07} ${h * 0.04} M${w / 2} ${h / 2} L${w * 0.07} ${h * 0.04}`;
+  const sealY = h * 0.14;
+  const blob = `M-17 ${sealY - 2} C-18 ${sealY - 14} -6 ${sealY - 19} 4 ${sealY - 17} C15 ${sealY - 15} 20 ${sealY - 5} 17 ${sealY + 6}
+    C15 ${sealY + 16} 3 ${sealY + 20} -7 ${sealY + 17} C-16 ${sealY + 14} -16 ${sealY + 8} -17 ${sealY - 2} Z`;
+  const fills = `${path(box, C.paper)}
+    <path d="${flap} Z" fill="${C.creamShade}" opacity="0.45"/>
+    ${path(blob, C.maroon)}`;
+  const lines = `${line(box)}${line(flap)}${line(folds, 'stroke-width="1.2" opacity="0.6"')}
+    ${line(blob, 'stroke-width="1.4"')}
+    <circle cx="0" cy="${sealY}" r="9" stroke="${C.cream}" stroke-width="1.3" opacity="0.7"/>`;
+  return painted(fills, lines, { wash: 'f-wash-soft', width: 1.6, offset: [1.2, 1] });
+}
+
+/** An envelope seen from the front: stamp, postmark and a typed address. */
+function envelopeFront(w, h) {
+  const box = `M${-w / 2} ${-h / 2} H${w / 2} V${h / 2} H${-w / 2} Z`;
+  const sx = w / 2 - 48, sy = -h / 2 + 14;
+  const stamp = `M${sx} ${sy} h34 v40 h-34 Z`;
+  const fills = `${path(box, C.cream)}${path(stamp, C.bodyLight)}
+    <rect x="${sx + 5}" y="${sy + 5}" width="24" height="30" fill="${C.body}" opacity="0.55"/>`;
+  const lines = `${line(box)}${line(stamp, 'stroke-width="1.2" stroke-dasharray="2.2 2.2"')}
+    <circle cx="${sx - 6}" cy="${sy + 22}" r="15" stroke-width="1" opacity="0.55"/>
+    ${line(`M${sx - 26} ${sy + 16} h38 M${sx - 28} ${sy + 22} h40 M${sx - 26} ${sy + 28} h38`, 'stroke-width="0.9" opacity="0.45"')}`;
+  const address = [[-30, 2, '22 6 34 6 16'], [-30, 18, '30 6 12 6 28'], [-30, 34, '18 6 40']]
+    .map(([x, y, dash]) => `<path d="M${x} ${y} h${dash.split(' ').reduce((a, b) => a + +b, 0)}" stroke="${C.ink}" stroke-width="3.2" stroke-dasharray="${dash} 99" opacity="0.72"/>`).join('');
+  return painted(fills, lines, { wash: 'f-wash-soft', width: 1.6, offset: [1.2, 1] }) +
+    `<g filter="url(#f-typed)">${address}</g>`;
+}
+
+/** A slip of paper with a few typed lines on it. */
+function typedSlip(w, h, rows) {
+  const box = `M${-w / 2} ${-h / 2} H${w / 2} V${h / 2} H${-w / 2} Z`;
+  const text = rows.map((dash, i) => {
+    const len = dash.split(' ').reduce((a, b) => a + +b, 0);
+    return `<path d="M${-w / 2 + 18} ${-h / 2 + 24 + i * 17} h${len}" stroke="${C.ink}" stroke-width="3" stroke-dasharray="${dash} 99" opacity="0.74"/>`;
+  }).join('');
+  return painted(path(box, C.paper), line(box), { wash: 'f-wash-soft', width: 1.4, offset: [1, 0.8] }) +
+    `<g filter="url(#f-typed)">${text}</g>`;
+}
+
+/** A pencil, lying flat. */
+function pencil() {
+  const body = 'M-104 -7 H78 V7 H-104 Z';
+  const ferrule = 'M-120 -7.5 H-104 V7.5 H-120 Z';
+  const eraser = 'M-133 -7 C-137 -7 -138 -4 -138 0 C-138 4 -137 7 -133 7 H-120 V-7 Z';
+  const wood = 'M78 -7 L110 -1.6 L110 1.6 L78 7 Z';
+  const lead = 'M104 -2.6 L116 0 L104 2.6 Z';
+  const fills = `${path(body, C.bodyLight)}${path(ferrule, C.metalLight)}${path(eraser, '#B9776B')}${path(wood, C.basket)}${path(lead, C.ink)}
+    <path d="M-104 -1 H78" stroke="${C.body}" stroke-width="2" opacity="0.6"/>`;
+  const lines = `${line(body)}${line(ferrule)}${line('M-113 -7.5 V7.5', 'stroke-width="1"')}${line(eraser)}${line(wood)}`;
+  return painted(fills, lines, { width: 1.5, offset: [1, 0.8] });
+}
+
+export function deskMarkup() {
+  return `
+    ${softShadow(-112, 1034, 150, 18)}
+    ${at(-122, 968, -9, envelopeFront(236, 148))}
+    ${at(-96, 996, 6, envelopeBack(224, 140))}
+    ${softShadow(1108, 1036, 150, 16)}
+    ${at(1104, 962, 8, typedSlip(188, 96, ['26 6 40 6 18 6 30', '14 6 36 6 22', '32 6 20 6 12']))}
+    ${at(1122, 1004, -4, typedSlip(204, 82, ['20 6 30 6 44', '38 6 16 6 26 6 14']))}
+    ${at(1098, 1036, -11, pencil())}`;
+}

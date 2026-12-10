@@ -17,7 +17,7 @@ import { QUESTIONS } from '../../data/questions.js';
 import { STRINGS, getLang, setupLangSwitch } from './i18n.js';
 import { getAge, setAge, draw } from './deck.js';
 import { VIEWBOX } from './typewriter/layout.js';
-import { typewriterMarkup, renderPaper, renderPlate } from './typewriter/illustration.js';
+import { typewriterMarkup, renderPaper, renderPlate, deskMarkup, DESK_VIEWBOX } from './typewriter/illustration.js';
 import { renderKeyboard, relabelKeys, setKeysReady } from './typewriter/keyboard.js';
 import { setupInteraction } from './typewriter/interaction.js';
 import { showQuestion, render as renderQuestion, hideQuestion } from './question-view.js';
@@ -42,6 +42,11 @@ let typing = false;
 
 svg.setAttribute('viewBox', `${VIEWBOX.x} ${VIEWBOX.y} ${VIEWBOX.w} ${VIEWBOX.h}`);
 svg.innerHTML = typewriterMarkup({ plateText: STRINGS[lang].plate });
+
+// envelopes, slips and a pencil on the desk (CSS shows them only where there is room)
+const desk = $('desk-props');
+desk.setAttribute('viewBox', `${DESK_VIEWBOX.x} ${DESK_VIEWBOX.y} ${DESK_VIEWBOX.w} ${DESK_VIEWBOX.h}`);
+desk.innerHTML = deskMarkup();
 
 const keyOptions = () => ({
   activeKeys: MARKED_KEYS,
