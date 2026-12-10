@@ -3,8 +3,8 @@
 Homepage for an interactive Q&A art installation and research project, after
 Roald Dahl’s *The Great Automatic Grammatizator* and John Searle’s Chinese Room
 argument. A hand-painted vintage typewriter sits at the centre of the page; its
-marked keys (thin white outline) are the navigation — press one to uncover a
-question.
+marked keys (thin white outline) are the navigation — choose your age, then
+press one to uncover a question.
 
 Plain HTML, CSS and ES modules. No build step, no dependencies.
 
@@ -21,18 +21,34 @@ interaction region in red.
 
 Deploys as-is to any static host (Vercel, GitHub Pages, Netlify).
 
+## How it works
+
+1. The visitor chooses an age group beneath the typewriter: **3–7**, **8–13** or **14+**.
+2. The marked keys (H-U-M-A-N) then appear with a thin white outline.
+3. Each press deals the next question from a shuffled deck for that age group:
+   no key is tied to a question, and nothing repeats until the deck is used up.
+   The age and deck last for the visit (sessionStorage); "change" picks a new age.
+
+| Age group | Question levels |
+|---|---|
+| 3–7 | Kindergarten |
+| 8–13 | Primary |
+| 14+ | General + Experiment |
+
 ## Project structure
 
 ```
 index.html                     homepage
 question.html                  question page (placeholder for this stage)
 data/
-  questions.js                 question bank — bilingual text per question ID
-  keymap.js                    which key opens which question (+ hit-region tuning)
+  questions.js                 question bank — level + text per question ID
+  ages.js                      age groups and which levels each one draws from
+  keymap.js                    which keys are marked (+ hit-region tuning)
 assets/
   css/main.css                 all styles
   js/
-    main.js                    homepage bootstrap
+    main.js                    homepage bootstrap: age step, keys, language
+    deck.js                    chosen age + shuffled question deck
     question.js                question page
     i18n.js                    English / 中文 strings and language switch
     sound.js                   synthesised mechanical key sound (Web Audio)
@@ -45,19 +61,26 @@ assets/
 
 ## Common edits
 
-**Change which keys are active, or what they open** — `data/keymap.js`:
+**Edit or add questions** — `data/questions.js`. Each entry has a `level` and
+`en` text; add `zh` for its Chinese wording (until then Chinese mode shows the
+English). The ID is what appears in the URL (`question.html?q=q04`).
+
+**Change the age groups or what they see** — `data/ages.js`:
 
 ```js
-export const ACTIVE_KEYS = {
-  W: { question: 'q01' },
-  K: { question: 'q07', hit: { r: 30, dy: 2 } }, // optional hit-region tuning
+{ id: '14+', label: '14+', levels: ['general', 'experiment'] },
+```
+
+**Change which keys are marked** — `data/keymap.js`:
+
+```js
+export const MARKED_KEYS = {
+  H: {},
+  M: { hit: { r: 30, dy: 2 } }, // optional hit-region tuning
 };
 ```
 
 Any legend printed on a key works as an ID (`'A'`–`'Z'`, `'0'`–`'9'`, `';'`, `'?'`…).
-
-**Edit or add questions** — `data/questions.js`. Each entry has `en` and `zh` text;
-the ID is what appears in the URL (`question.html?q=q07`).
 
 **Rename the project / change the text on the paper** — `assets/js/i18n.js`
 (`paper`, `docTitle`, `plate`, `colophon`).
@@ -69,7 +92,7 @@ coordinate system, so they stay aligned at every screen size.
 ## Interaction
 
 - Marked keys respond to hover, sink when pressed with a short mechanical clack,
-  type their letter onto the sheet, feed the paper up and open their question.
+  type their letter onto the sheet, feed the paper up and open a question.
 - Typing on a physical keyboard presses the matching keys and types onto the sheet.
 - Tab moves between marked keys; Enter or Space opens the focused one.
 - Respects `prefers-reduced-motion`.

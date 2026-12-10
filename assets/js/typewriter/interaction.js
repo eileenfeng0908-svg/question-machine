@@ -19,7 +19,7 @@ const PHYSICAL = {
   '!': '1', '"': '2', '#': '3', '$': '4', '%': '5', _: '6', '&': '7', '\'': '8', '(': '9', ')': '0', '*': '-',
 };
 
-export function setupInteraction(svg, keyEls, { onOpen }) {
+export function setupInteraction(svg, keyEls, { onOpen, onLocked }) {
   const lineEl = svg.querySelector('#tw-paper-line');
   let typed = '';
   let leaving = false;
@@ -63,13 +63,13 @@ export function setupInteraction(svg, keyEls, { onOpen }) {
 
   function open(el) {
     if (leaving) return;
+    if (!svg.classList.contains('is-ready')) { onLocked?.(); return; }
     leaving = true;
     strike(el.dataset.key);
-    const question = el.dataset.question;
     const delay = reducedMotion() ? 120 : 380;
     setTimeout(() => {
       svg.classList.add('is-feeding');
-      onOpen(question, el.dataset.key);
+      onOpen(el.dataset.key);
     }, delay);
   }
 

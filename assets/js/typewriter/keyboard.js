@@ -45,7 +45,7 @@ function keyMarkup(key, active, label) {
   } : null;
 
   const attrs = active
-    ? `class="tw-key is-active" tabindex="0" role="link" aria-label="${esc(label)}" data-question="${esc(active.question)}"`
+    ? `class="tw-key is-active" tabindex="-1" role="link" aria-label="${esc(label)}"`
     : 'class="tw-key" aria-hidden="true"';
 
   return `
@@ -90,7 +90,7 @@ function spaceBarMarkup() {
  * Render keys into the SVG.
  * @returns {Map<string, SVGGElement>} key ID → key element
  */
-export function renderKeyboard(svg, { activeKeys, questionOrder, labelFor }) {
+export function renderKeyboard(svg, { activeKeys, labelFor }) {
   const keys = computeKeys();
   const stems = keys.map(stemMarkup).join('');
   const { x, y, w } = SPACE_BAR;
@@ -108,7 +108,7 @@ export function renderKeyboard(svg, { activeKeys, questionOrder, labelFor }) {
     .sort((a, b) => a.row - b.row)
     .map((k) => {
       const active = activeKeys[k.id];
-      const label = active ? labelFor(k.id, questionOrder.indexOf(active.question) + 1) : '';
+      const label = active ? labelFor(k.id) : '';
       return keyMarkup(k, active, label);
     })
     .join('');
@@ -120,9 +120,16 @@ export function renderKeyboard(svg, { activeKeys, questionOrder, labelFor }) {
 }
 
 /** Update accessible labels after a language switch. */
-export function relabelKeys(keyEls, { activeKeys, questionOrder, labelFor }) {
+export function relabelKeys(keyEls, { activeKeys, labelFor }) {
   for (const [id, el] of keyEls) {
-    const active = activeKeys[id];
-    if (active) el.setAttribute('aria-label', labelFor(id, questionOrder.indexOf(active.question) + 1));
+    if (activeKeys[id]) el.setAttribute('aria-label', labelFor(id));
+  }
+}
+
+/** Unlock (or lock) the marked keys: outlines appear and they join the tab order. */
+export function setKeysReady(svg, keyEls, ready) {
+  svg.classList.toggle('is-ready', ready);
+  for (const el of keyEls.values()) {
+    if (el.classList.contains('is-active')) el.setAttribute('tabindex', ready ? '0' : '-1');
   }
 }
