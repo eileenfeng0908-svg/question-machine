@@ -64,19 +64,10 @@ body.is-leaving { opacity: 0; }
   padding: 0 clamp(18px, 4vw, 40px);
   display: flex;
   align-items: center;
-  justify-content: space-between;
+  justify-content: flex-end;
   position: relative;
   z-index: 2;
 }
-
-.monogram {
-  font-family: var(--serif);
-  font-size: 1.35rem;
-  letter-spacing: -0.02em;
-  color: var(--text);
-  text-decoration: none;
-}
-.monogram:hover { color: var(--maroon); }
 
 .lang-switch {
   display: flex;
