@@ -408,3 +408,18 @@ test('SiliconFlow (TRANSCRIPTION_API_KEY) is used first, with SenseVoice, and it
     knobs.transcriptText = 'I think a person is behind the words.';
   }
 });
+
+test('with TRANSCRIPTION_BASE_URL set but no key yet, recordings are not sent anywhere else', async () => {
+  process.env.TRANSCRIPTION_BASE_URL = 'https://api.siliconflow.cn/v1';
+  try {
+    knobs.lastTranscription = null;
+    const pid = await consent();
+    const { transcribe } = await record(pid, 'response', randomUUID());
+    assert.equal(transcribe.body.status, 'not_configured');
+    assert.equal(knobs.lastTranscription, null, 'the QuickRouter fallback was not called');
+    const h = await call(routes.health, { method: 'GET' });
+    assert.equal(h.body.transcription, false);
+  } finally {
+    delete process.env.TRANSCRIPTION_BASE_URL;
+  }
+});

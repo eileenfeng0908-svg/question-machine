@@ -27,6 +27,9 @@ export function apiRoot(base) {
 
 /** Which service to use, from the environment; null when none is set up. */
 export function service() {
+  // Once TRANSCRIPTION_* is chosen, recordings go to that service only (the
+  // one named in the consent text) — never to an older fallback.
+  if (env('TRANSCRIPTION_BASE_URL') && !env('TRANSCRIPTION_API_KEY')) return null;
   if (env('TRANSCRIPTION_API_KEY')) {
     const root = apiRoot(env('TRANSCRIPTION_BASE_URL') || 'https://api.siliconflow.cn/v1');
     return {
