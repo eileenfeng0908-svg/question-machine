@@ -108,6 +108,21 @@ coordinate system, so they stay aligned at every screen size.
 - Tab moves between marked keys; Enter or Space opens the focused one.
 - Respects `prefers-reduced-motion`.
 
+## Saving (Supabase)
+
+The site saves to the Supabase project set in `data/supabase.js` (URL and
+publishable key; never a secret key) through `assets/js/store.js`:
+
+| Table | One row when… |
+|---|---|
+| `dealt_questions` | a marked key deals a question (question ID, age group, key, language) |
+| `typed_questions` | a visitor presses **done** in "type your own question" (text, age group, language) |
+
+Every row carries a random `session_id` for the visit. The tables and their
+rules are in `supabase/schema.sql` (run it in the SQL Editor): the website can
+only add rows, never read, change or delete them. Read the data in the
+dashboard's Table Editor.
+
 ## Not yet built
 
 Audio recording, transcription, cloud storage and the research database.

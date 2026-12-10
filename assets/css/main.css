@@ -310,6 +310,8 @@ body.is-leaving { opacity: 0; }
   border-bottom: 1px solid currentColor;
 }
 .step-actions { display: flex; justify-content: center; gap: 0.6em; }
+.step-actions button.is-primary { color: var(--maroon); font-weight: 500; }
+.instruction-text.is-note { color: var(--maroon); }
 .age-current button:hover,
 .step-actions button:hover { color: var(--maroon); }
 [data-lang='zh'] .age-current,

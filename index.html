@@ -55,8 +55,10 @@
 
     <!-- Or: type your own question -->
     <div class="instruction type-step" id="type-step" hidden>
-      <p class="instruction-text" data-i18n="typeInstruction">Type your question on your keyboard, or tap the keys.</p>
+      <p class="instruction-text" id="type-message" aria-live="polite" data-i18n="typeInstruction">Type your question on your keyboard, or tap the keys.</p>
       <p class="step-actions">
+        <button type="button" id="type-done" class="is-primary" data-i18n="typeDone">done</button>
+        <span aria-hidden="true">·</span>
         <button type="button" id="type-clear" data-i18n="typeClear">fresh sheet</button>
         <span aria-hidden="true">·</span>
         <button type="button" id="type-exit" data-i18n="typeExit">back</button>

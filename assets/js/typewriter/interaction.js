@@ -222,11 +222,11 @@ export function setupInteraction(svg, keyEls, { input, onOpen, onLocked }) {
         if (next === 'questions') render('', { caret: false });
       }
     },
-    clearSheet() {
+    clearSheet({ quiet = false } = {}) {
       input.value = '';
       lastWidth = 0;
       render('');
-      clack({ heavy: true });
+      if (!quiet) clack({ heavy: true });
     },
     /** Back from a question: un-feed the paper and wake the keys up. */
     reset() {

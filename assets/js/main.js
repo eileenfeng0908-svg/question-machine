@@ -21,6 +21,8 @@ import { typewriterMarkup, renderPaper, renderPlate } from './typewriter/illustr
 import { renderKeyboard, relabelKeys, setKeysReady } from './typewriter/keyboard.js';
 import { setupInteraction } from './typewriter/interaction.js';
 import { showQuestion, render as renderQuestion, hideQuestion } from './question-view.js';
+import { logDealt, saveTyped } from './store.js';
+import { ding } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
 const svg = $('typewriter');
@@ -82,6 +84,7 @@ const machine = setupInteraction(svg, keyEls, {
   onOpen(key) {
     const q = draw(age);
     if (!q) return;
+    logDealt({ questionId: q, age, key, lang });
     history.pushState({ fromHome: true }, '', `?${new URLSearchParams({ q, key, age })}`);
     swapTo(route);
   },
@@ -101,6 +104,35 @@ function setTyping(on) {
 $('type-enter').addEventListener('click', () => setTyping(true));
 $('type-exit').addEventListener('click', () => { setTyping(false); $('type-enter').focus(); });
 $('type-clear').addEventListener('click', () => machine.clearSheet());
+
+/* "done": keep the visitor's question in Supabase */
+const typeMessage = $('type-message');
+let messageTimer = null;
+function say(key, { hold = false } = {}) {
+  clearTimeout(messageTimer);
+  typeMessage.textContent = STRINGS[lang][key];
+  typeMessage.classList.toggle('is-note', key !== 'typeInstruction');
+  if (!hold && key !== 'typeInstruction') messageTimer = setTimeout(() => say('typeInstruction'), 4200);
+}
+let saving = false;
+$('type-done').addEventListener('click', async () => {
+  const body = $('type-input').value.trim();
+  if (!body) { say('typeEmpty'); return; }
+  if (saving) return;
+  saving = true;
+  say('typeSaving', { hold: true });
+  try {
+    await saveTyped({ body, age, lang });
+    ding();
+    machine.clearSheet({ quiet: true });
+    say('typeSaved');
+  } catch (err) {
+    console.warn('[save] could not keep the typed question', err);
+    say('typeFailed');
+  } finally {
+    saving = false;
+  }
+});
 window.addEventListener('keydown', (e) => { if (typing && e.key === 'Escape') setTyping(false); });
 
 /* ----- views ----- */
