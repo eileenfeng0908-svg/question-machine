@@ -17,9 +17,22 @@ python3 -m http.server 5178
 ```
 
 Then open <http://localhost:5178>. Add `?debug` to the URL to show every key’s
-interaction region in red.
+interaction region in red. That serves only the static site: answering shows a
+“not open right now” note, because there is no `/api` behind it.
 
-Deploys as-is to any static host (Vercel, GitHub Pages, Netlify).
+To try the whole answering flow locally, with **no real data and no keys**:
+
+```bash
+node tests/dev-server.js
+```
+
+Open <http://localhost:5179>. It runs the real `/api` handlers against an
+in-memory stand-in for Supabase and OpenAI. <http://localhost:5179/mock> shows
+what was stored; `/mock?mode=fail-transcribe`, `/mock?mode=refuse` and
+`/mock?mode=ok` change how the stand-in behaves. The archive is at `/admin/`
+with the password `dev`.
+
+Tests (synthetic data, same stand-in): `npm test`.
 
 ## How it works
 
@@ -56,9 +69,14 @@ data/
 assets/
   css/main.css                 all styles
   js/
-    main.js                    homepage bootstrap: age step, keys, language
+    main.js                    router: home, question, own question, kept; language
     deck.js                    chosen age + shuffled question deck
-    question-view.js           the question, typed out on a sheet (placeholder for this stage)
+    question-view.js           the question typed out on a sheet, listen button
+    answer.js                  speak / write an answer or a question: record, transcript, review, send
+    recorder.js                MediaRecorder wrapper + ink-line waveform
+    participant.js             consent sheet and the visit's pseudonymous ID
+    api.js                     calls to /api and the signed upload
+    store.js                   visit log (which questions were dealt)
     i18n.js                    English / 中文 strings and language switch
     sound.js                   synthesised key clack and bell (Web Audio)
     typewriter/
@@ -66,7 +84,23 @@ assets/
       illustration.js          the painted body, paper, carriage + watercolour filters
       keyboard.js              round keys, stems, interaction regions
       interaction.js           the three modes: marked keys, typing your own question, still
+  data/consent.js              consent text (EN / 中文) and its version
+audio/questions/{en,zh}/       optional pre-recorded questions, e.g. audio/questions/en/q05.mp3
+api/                           Vercel functions (server side; secrets live only here)
+  participant.js               records consent
+  recording.js                 signed upload URL, transcription, discard
+  submit.js                    saves an answer or a participant's question
+  admin.js                     researcher sign-in, data, export, audio, delete
+  cron.js                      daily clean-up and retention
+  health.js                    what is configured (no secrets)
+  _lib/                        Supabase, transcription, validation helpers
+admin/                         the researcher archive (password protected)
+supabase/migrations/           SQL, run in order in the Supabase SQL Editor
+tests/                         API tests, mock backend, local dev server
 ```
+
+The speaker button on a question only appears when a matching file exists in
+`audio/questions/en/` or `audio/questions/zh/` (named by question ID, `.mp3`).
 
 ## Common edits
 
@@ -108,24 +142,76 @@ coordinate system, so they stay aligned at every screen size.
 - Tab moves between marked keys; Enter or Space opens the focused one.
 - Respects `prefers-reduced-motion`.
 
-## Saving (Supabase)
+## Research data
 
-The site saves to the Supabase project set in `data/supabase.js` (URL and
-publishable key; never a secret key) through `assets/js/store.js`:
+**Consent first.** Nothing is recorded or sent until a visitor agrees on the
+consent sheet (`data/consent.js`, both languages). Agreeing creates a random
+participant ID for the browser tab; no names or emails are asked for. The
+first 8 characters are shown as a “visit code” so a participant can ask for
+their data to be deleted. If you change the consent text, change
+`CONSENT_VERSION` too, so each record says which text was agreed to.
 
-| Table | One row when… |
+**Where things go** (all private; the website cannot read any of it):
+
+| Table / bucket | What |
 |---|---|
-| `dealt_questions` | a marked key deals a question (question ID, age group, key, language) |
-| `typed_questions` | a visitor presses **done** in "type your own question" (text, age group, language) |
+| `participants` | ID, age group, interface language, consent version and time |
+| `responses` | answers: question ID and exact text, method, languages, written text or audio path, original machine transcript, corrected transcript, status, duration |
+| `participant_questions` | visitors’ own questions, written or spoken, same fields; never answered by AI |
+| `audio_files` | one row per recording: type, size, transcription status, attempts, errors |
+| `recordings` bucket | audio, at `{participant_id}/{record_id}.{webm,m4a,ogg,…}` in the browser’s own format |
+| `dealt_questions` | visit log: which questions were dealt (after consent only) |
+| `typed_questions` | legacy table from before; no longer written to |
 
-Every row carries a random `session_id` for the visit. The tables and their
-rules are in `supabase/schema.sql` (run it in the SQL Editor): the website can
-only add rows, never read, change or delete them. Read the data in the
-dashboard's Table Editor.
+Audio goes straight from the browser to storage through a one-time signed
+upload URL. Transcription runs on the server (OpenAI `gpt-4o-transcribe`,
+told to write exactly what was said and never translate). The machine
+transcript is kept unchanged next to the participant’s correction. If
+transcription fails, the participant can retry or send the recording anyway;
+the researcher can retry later from the archive. Answers are never translated
+or rewritten.
 
-## Not yet built
+Every record ID is made in the browser, so a resent answer is stored once.
+The server checks sizes (25 MB, 10 minutes, 20,000 characters), types and
+ownership, and limits how fast one visitor or address can send.
 
-Audio recording, transcription, cloud storage and the research database.
+**Archive:** `/admin/` (password from `ADMIN_PASSWORD`). Filter by question,
+group, languages, method and transcription status; play or download audio;
+retry transcriptions; export CSV (opens in Excel with Chinese intact) or JSON;
+look up a visit code and delete everything for that participant.
+
+**Retention:** a daily job removes recordings that were never submitted
+(after 24 h). Set `RETENTION_DAYS` to delete all participant data older than
+that many days; leave it unset to keep data until you delete it.
+
+## Setting it up
+
+1. **Supabase → SQL Editor:** run `supabase/migrations/002_research_data.sql`
+   (001 is already applied). It only adds tables, the private `recordings`
+   bucket and a column; it changes no existing rows. Safe to run twice.
+2. **Supabase → Project Settings → API Keys:** copy a *secret* key
+   (`sb_secret_…`). Never put it in the website’s code or in git.
+3. **OpenAI:** create an API key at platform.openai.com (for transcription).
+4. **Vercel → question-machine → Settings → Environment Variables**
+   (Production), add — see `.env.example`:
+
+   | Name | Value |
+   |---|---|
+   | `SUPABASE_URL` | `https://nduktxlgufjrexsdntgj.supabase.co` |
+   | `SUPABASE_SECRET_KEY` | the secret key from step 2 |
+   | `OPENAI_API_KEY` | the key from step 3 |
+   | `ADMIN_PASSWORD` | a long password for the archive |
+   | `ADMIN_SESSION_SECRET` | any random text, 32+ characters |
+   | `CRON_SECRET` | any random text, 16+ characters |
+   | `TRANSCRIPTION_MODEL` | optional, default `gpt-4o-transcribe` |
+   | `RETENTION_DAYS` | optional, e.g. `365` |
+
+5. **Redeploy** (Deployments → ⋯ → Redeploy), then open
+   `https://question-machine.vercel.app/api/health`: all three values should
+   be `true`.
+
+Until then the site works as before, and choosing to answer shows a quiet
+“not open right now” note instead of collecting anything.
 
 ## Palette
 

@@ -1,4 +1,4 @@
--- Human, Perhaps · 人乎？ — Supabase tables
+-- Human, Perhaps · 人乎？ — migration 001: visit log (already applied)
 --
 -- Run once in the Supabase dashboard: SQL Editor → New query → paste → Run.
 -- Safe to run again: it only creates what is missing.

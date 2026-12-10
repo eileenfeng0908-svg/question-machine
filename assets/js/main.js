@@ -21,7 +21,9 @@ import { typewriterMarkup, renderPaper, renderPlate } from './typewriter/illustr
 import { renderKeyboard, relabelKeys, setKeysReady } from './typewriter/keyboard.js';
 import { setupInteraction } from './typewriter/interaction.js';
 import { showQuestion, render as renderQuestion, hideQuestion } from './question-view.js';
-import { logDealt, saveTyped } from './store.js';
+import { logDealt } from './store.js';
+import { mountAnswer } from './answer.js';
+import { relabelConsent } from './participant.js';
 import { ding } from './sound.js';
 
 const $ = (id) => document.getElementById(id);
@@ -105,58 +107,80 @@ $('type-enter').addEventListener('click', () => setTyping(true));
 $('type-exit').addEventListener('click', () => { setTyping(false); $('type-enter').focus(); });
 $('type-clear').addEventListener('click', () => machine.clearSheet());
 
-/* "done": keep the visitor's question in Supabase */
+/* "done": carry the typed question to its own sheet, to review and submit */
 const typeMessage = $('type-message');
 let messageTimer = null;
-function say(key, { hold = false } = {}) {
+function say(key) {
   clearTimeout(messageTimer);
   typeMessage.textContent = STRINGS[lang][key];
   typeMessage.classList.toggle('is-note', key !== 'typeInstruction');
-  if (!hold && key !== 'typeInstruction') messageTimer = setTimeout(() => say('typeInstruction'), 4200);
+  if (key !== 'typeInstruction') messageTimer = setTimeout(() => say('typeInstruction'), 4200);
 }
-let saving = false;
-$('type-done').addEventListener('click', async () => {
-  const body = $('type-input').value.trim();
-  if (!body) { say('typeEmpty'); return; }
-  if (saving) return;
-  saving = true;
-  say('typeSaving', { hold: true });
-  try {
-    await saveTyped({ body, age, lang });
-    ding();
-    machine.clearSheet({ quiet: true });
-    say('typeSaved');
-  } catch (err) {
-    console.warn('[save] could not keep the typed question', err);
-    say('typeFailed');
-  } finally {
-    saving = false;
-  }
+$('type-done').addEventListener('click', () => {
+  const body = $('type-input').value;
+  if (!body.trim()) { say('typeEmpty'); return; }
+  pendingTyped = body;
+  go({ ask: '1' });
 });
 window.addEventListener('keydown', (e) => { if (typing && e.key === 'Escape') setTyping(false); });
 
-/* ----- views ----- */
+/* ----- views: home · question · own question · kept ----- */
+const ownView = $('own-view');
+const thanksView = $('thanks-view');
+let pendingTyped = null;
+let ownPanel = null;
+
+function showOnly(view) {
+  for (const v of [homeView, questionView, ownView, thanksView]) v.hidden = v !== view;
+  document.body.classList.toggle('home', view === homeView);
+  document.body.classList.toggle('question-page', view !== homeView);
+  if (view !== homeView) { machine.setMode('off'); window.scrollTo(0, 0); }
+  if (view !== questionView) hideQuestion();
+  if (view !== ownView) { ownPanel?.destroy(); ownPanel = null; }
+}
+
+function onSubmitted(kind) {
+  if (kind === 'participant_question') machine.clearSheet({ quiet: true });
+  ding();
+  history.replaceState({ fromHome: history.state?.fromHome }, '', `?kept=${kind === 'response' ? 'answer' : 'question'}`);
+  swapTo(route);
+}
+
 function route() {
   const p = new URLSearchParams(location.search);
   const id = p.get('q');
+  const s = STRINGS[lang];
   if (id && QUESTIONS[id]) {
-    homeView.hidden = true;
-    questionView.hidden = false;
-    document.body.classList.replace('home', 'question-page');
-    machine.setMode('off');
-    showQuestion({ id, key: p.get('key') ?? '—', age: p.get('age') }, lang);
-    document.title = STRINGS[lang].docTitleQuestion;
-    window.scrollTo(0, 0);
+    showOnly(questionView);
+    showQuestion({ id, key: p.get('key') || null, age: p.get('age') || getAge() }, lang, { onSubmitted });
+    document.title = s.docTitleQuestion;
+  } else if (p.has('ask')) {
+    showOnly(ownView);
+    ownPanel?.destroy();
+    ownPanel = mountAnswer($('own-answer'), {
+      kind: 'participant_question',
+      draftKey: 'own',
+      lang: () => lang,
+      group: () => getAge(),
+      initialText: pendingTyped ?? undefined,
+      initialMethod: pendingTyped ? 'text' : undefined,
+      onSubmitted,
+    });
+    pendingTyped = null;
+    document.title = s.own.docTitle;
+  } else if (p.has('kept')) {
+    showOnly(thanksView);
+    const kind = p.get('kept') === 'question' ? 'question' : 'response';
+    $('thanks-text').textContent = s.thanks[kind];
+    thanksView.querySelector('[data-go="another"]').hidden = !getAge();
+    document.title = s.thanks.docTitle;
   } else {
-    hideQuestion();
-    questionView.hidden = true;
-    homeView.hidden = false;
-    document.body.classList.replace('question-page', 'home');
+    showOnly(homeView);
     machine.reset();
     machine.setMode(typing ? 'typing' : 'questions');
     age = getAge();
     showStep();
-    document.title = STRINGS[lang].docTitle;
+    document.title = s.docTitle;
   }
 }
 
@@ -170,10 +194,36 @@ function swapTo(change) {
   }, 500);
 }
 
-$('q-back-link').addEventListener('click', (e) => {
+/** Go to a view, adding it to the browser's history. */
+function go(params) {
+  const qs = params ? `?${new URLSearchParams(params)}` : location.pathname;
+  history.pushState({ fromHome: true }, '', qs);
+  swapTo(route);
+}
+
+function goHome() {
+  if (typing) setTyping(false);
+  history.pushState(null, '', location.pathname);
+  swapTo(route);
+}
+
+document.querySelectorAll('[data-back]').forEach((a) => a.addEventListener('click', (e) => {
   e.preventDefault();
-  if (history.state?.fromHome) history.back();
-  else { history.pushState(null, '', location.pathname); swapTo(route); }
+  if (history.state?.fromHome && !new URLSearchParams(location.search).has('kept')) history.back();
+  else goHome();
+}));
+
+thanksView.addEventListener('click', (e) => {
+  const where = e.target.closest('[data-go]')?.dataset.go;
+  if (where === 'home') goHome();
+  if (where === 'ask') go({ ask: '1' });
+  if (where === 'another') {
+    const a = getAge();
+    const q = a && draw(a);
+    if (!q) { goHome(); return; }
+    logDealt({ questionId: q, age: a, key: null, lang });
+    go({ q, age: a });
+  }
 });
 window.addEventListener('popstate', () => swapTo(route));
 
@@ -181,15 +231,24 @@ window.addEventListener('popstate', () => swapTo(route));
 setupLangSwitch(document.querySelector('.lang-switch'), lang, (next) => {
   lang = next;
   const s = STRINGS[lang];
-  document.title = questionView.hidden ? s.docTitle : s.docTitleQuestion;
+  document.title = homeView.hidden ? s.docTitleQuestion : s.docTitle;
   svg.setAttribute('aria-label', s.typewriterLabel);
   renderPaper(svg, s.paper);
   renderPlate(svg, s.plate);
   relabelKeys(keyEls, keyOptions());
   document.querySelectorAll('[data-i18n]').forEach((el) => { el.textContent = s[el.dataset.i18n]; });
   document.querySelectorAll('[data-i18n-aria]').forEach((el) => el.setAttribute('aria-label', s[el.dataset.i18nAria]));
+  document.querySelectorAll('[data-i18n-own]').forEach((el) => { el.textContent = s.own[el.dataset.i18nOwn]; });
+  document.querySelectorAll('[data-i18n-thanks]').forEach((el) => { el.textContent = s.thanks[el.dataset.i18nThanks]; });
+  document.querySelectorAll('[data-i18n-q]').forEach((el) => { el.textContent = s.question[el.dataset.i18nQ]; });
   showStep();
+  relabelConsent(lang);
   if (!questionView.hidden) renderQuestion(lang);
+  if (!ownView.hidden) { ownPanel?.relabel(); document.title = s.own.docTitle; }
+  if (!thanksView.hidden) {
+    $('thanks-text').textContent = s.thanks[new URLSearchParams(location.search).get('kept') === 'question' ? 'question' : 'response'];
+    document.title = s.thanks.docTitle;
+  }
 });
 
 route();

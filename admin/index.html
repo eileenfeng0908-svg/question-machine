@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Archive — Human, Perhaps</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IM+Fell+English:ital@0;1&family=Inter:wght@400;500&family=Cutive+Mono&family=Noto+Serif+SC:wght@400;500&display=swap">
+  <link rel="stylesheet" href="admin.css">
+</head>
+<body>
+  <header class="bar">
+    <h1>Human, Perhaps <span>· research archive</span></h1>
+    <button type="button" id="logout" hidden>Sign out</button>
+  </header>
+
+  <!-- sign in -->
+  <form id="login" class="login" hidden>
+    <label for="password">Researcher password</label>
+    <input id="password" type="password" autocomplete="current-password" required>
+    <button type="submit">Open the archive</button>
+    <p id="login-msg" role="alert"></p>
+  </form>
+
+  <main id="archive" hidden>
+    <nav class="tabs" role="tablist">
+      <button type="button" data-table="responses" aria-selected="true">Answers</button>
+      <button type="button" data-table="participant_questions">Participants’ questions</button>
+      <button type="button" data-table="participants">Participants</button>
+      <button type="button" data-table="dealt_questions">Visit log</button>
+    </nav>
+
+    <form id="filters" class="filters"></form>
+
+    <div class="actions">
+      <span id="count"></span>
+      <button type="button" data-export="csv">Export CSV</button>
+      <button type="button" data-export="json">Export JSON</button>
+    </div>
+
+    <div id="rows" class="rows"></div>
+  </main>
+
+  <script type="module" src="admin.js"></script>
+</body>
+</html>

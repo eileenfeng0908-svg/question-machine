@@ -68,14 +68,42 @@
     <textarea id="type-input" class="type-input" maxlength="600" autocomplete="off" autocapitalize="sentences" spellcheck="false" aria-label="Your question" data-i18n-aria="typeInputLabel"></textarea>
   </main>
 
-  <!-- A question, typed out on its own sheet -->
+  <!-- A question, typed out on its own sheet, with the answering desk -->
   <main class="question-stage" id="question-view" hidden>
     <article class="sheet">
-      <p class="sheet-meta" id="q-meta"></p>
+      <div class="sheet-head">
+        <p class="sheet-meta" id="q-meta"></p>
+        <button type="button" class="listen-key" id="q-listen" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="listen-wave" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/></svg>
+        </button>
+      </div>
       <h1 class="sheet-question" id="q-text" aria-live="polite"></h1>
-      <p class="sheet-note" id="q-note"></p>
+      <section class="answer-host" id="q-answer"></section>
     </article>
-    <a class="back-link" href="./" id="q-back-link"><span aria-hidden="true">←</span> <span id="q-back"></span></a>
+    <a class="back-link" href="./" data-back><span aria-hidden="true">←</span> <span id="q-back"></span></a>
+  </main>
+
+  <!-- A question of the participant's own -->
+  <main class="question-stage" id="own-view" hidden>
+    <article class="sheet">
+      <div class="sheet-head"><p class="sheet-meta" data-i18n-own="meta"></p></div>
+      <p class="sheet-lead" data-i18n-own="lead"></p>
+      <section class="answer-host" id="own-answer"></section>
+    </article>
+    <a class="back-link" href="./" data-back><span aria-hidden="true">←</span> <span data-i18n-q="back"></span></a>
+  </main>
+
+  <!-- After a submission has really been stored -->
+  <main class="question-stage" id="thanks-view" hidden>
+    <article class="sheet sheet-thanks">
+      <h1 class="sheet-question thanks-title" data-i18n-thanks="title"></h1>
+      <p class="sheet-lead" id="thanks-text"></p>
+      <nav class="thanks-links">
+        <button type="button" class="ink-link" data-go="another" data-i18n-thanks="another"></button>
+        <button type="button" class="ink-link" data-go="ask" data-i18n-thanks="ask"></button>
+        <button type="button" class="ink-link" data-go="home" data-i18n-thanks="home"></button>
+      </nav>
+    </article>
   </main>
 
   <footer class="colophon">
