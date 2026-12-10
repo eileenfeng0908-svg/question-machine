@@ -313,3 +313,19 @@ test('daily clean-up removes unsubmitted recordings and honours RETENTION_DAYS',
   assert.equal(r2.body.expired.participants, 1);
   delete process.env.RETENTION_DAYS;
 });
+
+test('also reads the Vercel names NEXT_PUBLIC_SUPABASE_URL and GPT4o', async () => {
+  const { config } = await import('../api/_lib/supabase.js');
+  const { provider } = await import('../api/_lib/transcribe.js');
+  const saved = { url: process.env.SUPABASE_URL, key: process.env.OPENAI_API_KEY };
+  delete process.env.SUPABASE_URL; delete process.env.OPENAI_API_KEY;
+  process.env.NEXT_PUBLIC_SUPABASE_URL = 'https://example.supabase.co/rest/v1/';
+  process.env.GPT4o = 'sk-alias';
+  try {
+    assert.equal(config().url, 'https://example.supabase.co');
+    assert.equal(provider(), 'openai');
+  } finally {
+    process.env.SUPABASE_URL = saved.url; process.env.OPENAI_API_KEY = saved.key;
+    delete process.env.NEXT_PUBLIC_SUPABASE_URL; delete process.env.GPT4o;
+  }
+});

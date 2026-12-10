@@ -11,7 +11,9 @@
 import { download, update } from './supabase.js';
 import { detectLang } from './http.js';
 
-export const provider = () => (process.env.OPENAI_API_KEY ? 'openai' : null);
+/** The OpenAI key; GPT4o is the name used in this project's Vercel settings. */
+const openaiKey = () => process.env.OPENAI_API_KEY || process.env.GPT4o || '';
+export const provider = () => (openaiKey() ? 'openai' : null);
 export const model = () => process.env.TRANSCRIPTION_MODEL || 'gpt-4o-transcribe';
 
 const EXT_FOR_OPENAI = { webm: 'webm', ogg: 'ogg', m4a: 'm4a', aac: 'm4a', mp3: 'mp3', wav: 'wav' };
@@ -35,7 +37,7 @@ export async function transcribe({ path, mimeType, interfaceLang }) {
 
     const res = await fetch(`${process.env.OPENAI_BASE_URL || 'https://api.openai.com/v1'}/audio/transcriptions`, {
       method: 'POST',
-      headers: { Authorization: `Bearer ${process.env.OPENAI_API_KEY}` },
+      headers: { Authorization: `Bearer ${openaiKey()}` },
       body: form,
       signal: AbortSignal.timeout(50_000),
     });
