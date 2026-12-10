@@ -5,7 +5,7 @@
  * their stems and their interaction regions are all generated from the rows
  * below, so they stay aligned at any rendered size.
  */
-export const VIEWBOX = { x: 60, y: 30, w: 880, h: 1045 };
+export const VIEWBOX = { x: 60, y: 56, w: 880, h: 1006 };
 
 /** Small legend printed above the main legend on the number row. */
 export const SHIFT_LEGENDS = {
